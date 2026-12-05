@@ -404,7 +404,7 @@ const tempoDefs=[
 ];
 const tempoKeys=tempoDefs.map(t=>t[0]);
 for(const [k,name,cost,desc] of tempoDefs)cards[k]={name,cost,kind:'Strategic Plan',glow:'#82644a',short:desc,desc:desc+' May be prepared face-down in the Hidden Plan slot for 1 energy, then played from the next round for its remaining cost.'};
-let hiddenPlans=new WeakMap(),falseCommands=new WeakMap(),strikeCounts=new WeakMap(),brokenUntil=new WeakMap(),reserveIncome=new WeakMap();
+let pendingForecast=null,hiddenPlans=new WeakMap(),falseCommands=new WeakMap(),strikeCounts=new WeakMap(),brokenUntil=new WeakMap(),reserveIncome=new WeakMap();
 function preparePlan(b,k){
  const pool=b===board?hand:enemyHand;
  if((b!==board&&b!==enemy)||!tempoKeys.includes(k)||!modeAllowed(b,'support')||hiddenPlans.has(b)||!pool.includes(k)||!spend(b,1))return false;
@@ -421,7 +421,7 @@ function tempoOptions(b,k,planned=false){
  if(k==='falsecommand')return !falseCommands.has(o)?[base]:[];
  if(k==='brokenformation')return (brokenUntil.get(o)??-1)<round?[base]:[];
  if(k==='energyreserve')return !reserveIncome.has(b)?[base]:[];
- if(k==='tacticalforesight')return pile.length?[{...base,index:-1,top:pile.slice(0,3)},...pile.slice(0,3).map((_,index)=>({...base,index,top:pile.slice(0,3)}))]:[];
+ if(k==='tacticalforesight')return pile.length?[base]:[];
  if(k==='patienthunter')return round>0?positions(b).filter(t=>['attack','support'].includes(t.row)&&warriorKeys.includes(t.key)&&!t.s.acted&&!movementBlocked(t.s)&&t.s.survivedRound===round-1&&t.s.lastStrike!==round-1&&t.s.patientUntil<round).map(t=>({...base,row:t.row,i:t.i})):[];
  return []
 }
@@ -433,9 +433,15 @@ function playTempo(b,opt){
  if(q.k==='falsecommand')falseCommands.set(o,{until:round+2});
  if(q.k==='brokenformation')brokenUntil.set(o,round+1);
  if(q.k==='energyreserve')reserveIncome.set(b,3);
- if(q.k==='tacticalforesight'&&q.index>=0)pile.push(...pile.splice(q.index,1));
+ if(q.k==='tacticalforesight')pendingForecast={b,top:pile.slice(0,3)};
  if(q.k==='patienthunter')stateAt(b,q.row,q.i).patientUntil=round+1;
- ritualLog=q.k==='tacticalforesight'?'Tactical Foresight resolved.':cards[q.k].name+' activated.';return true
+ ritualLog=q.k==='tacticalforesight'?'Tactical Foresight: choose your forecast.':cards[q.k].name+' activated.';return true
+}
+function forecastChoices(b){return pendingForecast?.b===b?[-1,...pendingForecast.top.map((_,i)=>i)]:[]}
+function forecastView(b){return pendingForecast?.b===b?pendingForecast.top.slice():[]}
+function resolveForecast(b,index){
+ if(!forecastChoices(b).includes(index))return false;
+ const pile=b===board?ownDraw:enemyDraw;if(index>=0)pile.push(...pile.splice(index,1));pendingForecast=null;ritualLog='Tactical Foresight resolved.';return true
 }
 function planScoutOptions(b,k){
  if(!['spy','scout'].includes(k)||!modeAllowed(b,'support')||spyUsed.get(b)===round)return [];
@@ -452,7 +458,7 @@ function investigatePlan(b,opt){
 function strikeTax(b){const command=falseCommands.get(b);return command&&round<=command.until&&(strikeCounts.get(b)||0)===2?1:0}
 function planIncome(b){const n=reserveIncome.get(b)||0;if(!n)return 0;if(n===1)reserveIncome.delete(b);else reserveIncome.set(b,n-1);return 1}
 function planSummary(b,viewer=board){const plan=hiddenPlans.get(b);return !plan?'Empty':(b===viewer||plan.revealed?cards[plan.k].name:'Face-down plan')+(round>=plan.ready?' · Ready':' · Preparing')+(!plan.revealed&&b!==viewer?' · Ward +1':'')}
-function tempoLabel(b,q){if(q.k==='tacticalforesight')return q.index===-1?'Keep current order':'Move '+cards[q.top[q.index]].name+' to bottom';if(q.k==='patienthunter')return 'Train '+cards[b[q.row][q.i]].name+' · '+q.row+' '+(q.i+1);return 'Activate '+cards[q.k].name}
+function tempoLabel(b,q){if(q.k==='tacticalforesight')return 'Reveal next 3 cards';if(q.k==='patienthunter')return 'Train '+cards[b[q.row][q.i]].name+' · '+q.row+' '+(q.i+1);return 'Activate '+cards[q.k].name}
 const cardCatalog=[...tempoKeys,'potion',...evolutionCardKeys,'milk','butcher',...fieldKeys,...specialKeys,...attachmentKeys,...trapKeys,...recruitKeys,...tacticKeys,...siegeSupportKeys,...fusionCards,...fusionCounters,...boostKeys,...ritualKeys,...ritualActions];
 // Card identity pass: descriptions reflect actual effects and their limits.
 const identityNotes={
@@ -576,7 +582,7 @@ function openingDeck(list,rng=Math.random){
 function drawCards(pile,target,n=DRAW_PER_ROUND){let count=0;while(count<n&&pile.length&&target.length<HAND_LIMIT){target.push(pile.shift());count++}return count}
 const cyclingKeys=new Set(['falseweakness','illusionswap','hiddenreserve','veiledreprisal','phantomwarrior','falseritual','falseorders','shadowrebirth','lastoffering','scout','fusionseal','unstablecore','dome','saboteur']);
 let cycledRound=new WeakMap();
-function canCycle(b,k){const pool=b===board?hand:enemyHand,pile=b===board?ownDraw:enemyDraw;return (b===board||b===enemy)&&!previewWinner&&!pendingStrike&&cyclingKeys.has(k)&&pool.includes(k)&&pile.length>0&&sideEnergy(b)>=1&&cycledRound.get(b)!==round}
+function canCycle(b,k){const pool=b===board?hand:enemyHand,pile=b===board?ownDraw:enemyDraw;return (b===board||b===enemy)&&!previewWinner&&!pendingStrike&&!pendingForecast&&cyclingKeys.has(k)&&pool.includes(k)&&pile.length>0&&sideEnergy(b)>=1&&cycledRound.get(b)!==round}
 function cycleCard(b,k){if(!canCycle(b,k)||!spend(b,1))return false;const pool=b===board?hand:enemyHand,pile=b===board?ownDraw:enemyDraw;pool.splice(pool.indexOf(k),1);discard++;drawCards(pile,pool,1);cycledRound.set(b,round);if(b===board)drawMessage='Cycled '+cards[k].name+' for one new card.';return true}
 const modalKeys=new Set(['falseweakness','illusionswap','hiddenreserve','scout']);
 const modalDescriptions={falseweakness:'Weaken a ready enemy frontline warrior by 25% ATK for this round (combat rounds only).',illusionswap:'Swap two adjacent ready friendly frontline warriors without movement charges; both spend their action.',hiddenreserve:'Recruit a low-cost warrior from hand into your own empty front cell for its normal cost minus 1 (minimum 1); no separate ritual fee.',scout:'Investigate an opposing middle support card using a ready warrior action; Counter Intelligence may block it.'};
@@ -641,7 +647,7 @@ function roundMode(b){return roundChoices.get(b)||'free'}
 function cardMode(k){return ['siegesigil','plague'].includes(k)?'attack':'support'}
 const ATTACK_START_ROUND=3;
 function attacksUnlocked(){return round+1>=ATTACK_START_ROUND}
-function modeAllowed(b,mode){return !previewWinner&&!pendingStrike&&(mode!=='attack'||attacksUnlocked())&&(roundMode(b)==='free'||roundMode(b)===mode)}
+function modeAllowed(b,mode){return !previewWinner&&!pendingStrike&&!pendingForecast&&(mode!=='attack'||attacksUnlocked())&&(roundMode(b)==='free'||roundMode(b)===mode)}
 function commitMode(b,mode){if(roundMode(b)==='free')roundChoices.set(b,mode)}
 function roundModeLabel(b){return !attacksUnlocked()?'Preparation (Support only)':({free:'Uncommitted',attack:'Attack',support:'Support'})[roundMode(b)]}
 function readyCard(b,k,pool){return modeAllowed(b,cardMode(k))&&pool.includes(k)&&sideEnergy(b)>=cards[k].cost}
@@ -918,15 +924,16 @@ function playSiegeSupport(a,k,t=null){
  consume(a,k,pool);return true
 }
 function finishSiege(k){selectedCard=null;selected=null;render();hint(cards[k].name+' used.')}
-function combatLocked(){if(!pendingStrike)return false;hint('Resolve the declared attack first.');return true}
+function combatLocked(){if(pendingForecast){hint('Resolve Tactical Foresight first.');return true}if(!pendingStrike)return false;hint('Resolve the declared attack first.');return true}
 function showStrikeResult(result){strikeMode=false;strikeSource=null;chosenAttackMode=null;render();hint(result.missed?'Attack missed: target escaped the selected cells.':result.reprisal?'Veiled Reprisal blocked the strike; '+result.reflection+' damage reflected.':result.blocked?'Magic Dome blocked the attack.':'Attack: '+result.damage+' damage across '+(result.hits??1)+' target(s), '+result.reflection+' reflected.'+(result.intercepted?' Guardian intercepted.':'')+(result.reserve?' Hidden Reserve deployed.':''))}
 function renderCombatPanel(){
  const panel=$('combat-panel');panel.replaceChildren();
  const add=(label,fn)=>{const el=document.createElement('button');el.className='reset';el.textContent=label;el.onclick=fn;panel.append(el)};
+ if(pendingForecast){if(pendingForecast.b===board){const top=forecastView(board);panel.append('Private forecast: '+top.map(k=>cards[k].name).join(' → '));for(const i of forecastChoices(board))add(i===-1?'Keep current order':'Move '+cards[top[i]].name+' to bottom',()=>{if(resolveForecast(board,i)){render();hint(ritualLog)}})}else panel.append('Opponent resolving a private forecast.');return}
  if(pendingStrike){const p=pendingStrike;panel.append(cards[p.attacker].name+' · '+modeLabels[p.mode]+' · '+p.cells.length+' selected cell(s). Defender may react once.');for(const opt of escapeOptions(p))add('Escape '+cards[p.b.attack[opt.from]].name+' → '+(opt.toRow==='support'?'middle':'home front')+' '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow)){render();hint(p.mode==='tracking'?'Territory lost. Tracking follows the escaped unit.':'Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of escapeOptions(p,'prepared'))add('Private prepared retreat → middle '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow,'prepared')){render();hint('Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of escapeOptions(p,true))add('Private retreat option → middle '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow,true)){render();hint('Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of defenseOptions(p))add(cards[opt.k].name+' → '+cards[p.b[p.br][opt.i]].name,()=>{if(reactDefense(opt.k,opt.i)){render();hint('Defensive reaction used. Round choice unchanged.')}});for(const opt of deceptionOptions(p))add('Private '+cards[opt.k].name+' → '+(opt.card?cards[opt.card].name:cards[p.b.attack[opt.to]].name)+(opt.other!==undefined?' ↔ '+(opt.other+1):''),()=>{if(reactDeception(opt)){render();hint(ritualLog)}});for(const opt of boostReactionOptions(p))add(cards[opt.k].name+' → '+cards[p.b.attack[opt.to]].name,()=>{if(transferBoost(p.b,opt.from,opt.to,true)){render();hint('Defensive boost transferred.')}});add('Resolve attack',()=>{const result=resolveStrike();if(result)showStrikeResult(result)});return}
  if(!strikeMode||!strikeSource){
  const plan=hiddenPlans.get(board);
- const showTempo=(k,planned)=>{if(k==='tacticalforesight'&&planAvailable(board,k,planned))panel.append('Private forecast: '+ownDraw.slice(0,3).map(x=>cards[x].name).join(' → '));const opts=tempoOptions(board,k,planned);for(const q of opts)add(tempoLabel(board,q)+' · '+planCost(board,k,planned)+' energy',()=>{if(playTempo(board,q)){selectedCard=null;selected=null;render();hint(ritualLog)}})};
+ const showTempo=(k,planned)=>{const opts=tempoOptions(board,k,planned);for(const q of opts)add(tempoLabel(board,q)+' · '+planCost(board,k,planned)+' energy',()=>{if(playTempo(board,q)){selectedCard=null;selected=null;render();hint(ritualLog)}})};
  if(plan&&!selectedCard){panel.append('Your Hidden Plan: '+planSummary(board));if(round>=plan.ready)showTempo(plan.k,true)}
  if(selectedCard&&tempoKeys.includes(selectedCard)&&hand.includes(selectedCard)){const k=selectedCard;panel.append(cards[k].name+' · play now or prepare.');showTempo(k,false);if(!plan&&modeAllowed(board,'support')&&sideEnergy(board)>=1)add('Prepare Hidden Plan · 1 energy',()=>{if(preparePlan(board,k)){selectedCard=null;selected=null;render();hint('Hidden Plan prepared. Ready next round.')}});add('Cancel selection',()=>{selectedCard=null;render()})}
  if(['scout','spy'].includes(selectedCard))for(const q of planScoutOptions(board,selectedCard))add('Investigate enemy Hidden Plan · '+q.pay+' energy · '+cards[board[q.row][q.i]].name,()=>{if(investigatePlan(board,q)){selectedCard=null;tacticSource=null;selected=null;render();hint(ritualLog)}});
@@ -1040,7 +1047,7 @@ const formations=[];for(let a=1;a<=7;a++)for(let m=1;m<=8-a;m++)formations.push(
 function validFormation(a){return Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=7)&&a.reduce((x,y)=>x+y,0)===9}
 function empty(a){if(!validFormation(a))throw Error('Invalid formation');return Object.fromEntries(rows.map((row,i)=>[row,Array(a[i]).fill(null)]))}
 function makeBoard(a,hero='dragon'){const b=empty(a);b.attack[Math.floor(b.attack.length/2)]='swordsman';b.retreat[0]=starter(hero);return b}
-function reset(n=formation,e=enemyFormation){hiddenPlans=new WeakMap();falseCommands=new WeakMap();strikeCounts=new WeakMap();brokenUntil=new WeakMap();reserveIncome=new WeakMap();cycledRound=new WeakMap();ritualUsed=new WeakMap();spyUsed=new WeakMap();counterIntel=new WeakMap();deadWarriors=new WeakMap();revivedWarriors=new WeakMap();ritualDraft=[];ritualLog='';boostUsed=new WeakMap();ambushes=new WeakMap();roundChoices=new WeakMap();pendingStrike=null;chosenAttackMode=null;if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';startDecks(oh,eh);fusionSource=null;domeState=new WeakMap();fields={};fieldUsed=new WeakMap();tacticSource=null;energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);initTerritories();traps=[null,null];enemyTraps=[null,null];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Preparation rounds 1–2: build your army and prepare tactics. Attacks unlock in round 3. Equal 9-energy starting budget.');inspect(null);return true}
+function reset(n=formation,e=enemyFormation){pendingForecast=null;hiddenPlans=new WeakMap();falseCommands=new WeakMap();strikeCounts=new WeakMap();brokenUntil=new WeakMap();reserveIncome=new WeakMap();cycledRound=new WeakMap();ritualUsed=new WeakMap();spyUsed=new WeakMap();counterIntel=new WeakMap();deadWarriors=new WeakMap();revivedWarriors=new WeakMap();ritualDraft=[];ritualLog='';boostUsed=new WeakMap();ambushes=new WeakMap();roundChoices=new WeakMap();pendingStrike=null;chosenAttackMode=null;if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';startDecks(oh,eh);fusionSource=null;domeState=new WeakMap();fields={};fieldUsed=new WeakMap();tacticSource=null;energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);initTerritories();traps=[null,null];enemyTraps=[null,null];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Preparation rounds 1–2: build your army and prepare tactics. Attacks unlock in round 3. Equal 9-energy starting budget.');inspect(null);return true}
 function previewFormation(side){const a=$ (side+'-formation').value.split('-').map(Number),root=$(side+'-formation-preview');root.replaceChildren();if(!validFormation(a))return;for(const [i,n] of a.entries()){const line=document.createElement('div');line.className='formation-mini mini-'+i;for(let j=0;j<n;j++){const cell=document.createElement('span');line.append(cell)}root.append(line)}}
 function initFormationControls(){for(const side of ['own','enemy']){const hs=$(side+'-hero');for(const k of fighters){const o=document.createElement('option');o.value=k;o.textContent=cards[starter(k)].name+' · '+cards[starter(k)].cost+' energy';hs.append(o)}hs.value='dragon';const el=$(side+'-formation');for(const a of formations){const key=a.join('-'),o=document.createElement('option');o.value=key;o.textContent=key+(formationNames[key]?' · '+formationNames[key]:'');el.append(o)}el.onchange=()=>previewFormation(side)}$('apply-formation').onclick=()=>reset($('own-formation').value.split('-').map(Number),$('enemy-formation').value.split('-').map(Number))}
 let territories=new WeakMap(),ambushes=new WeakMap();
