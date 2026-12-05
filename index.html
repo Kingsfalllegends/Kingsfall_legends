@@ -277,16 +277,17 @@ for(const [k,name,cost,transferMode,short,glow] of boostDefs)cards[k]={name,cost
 let boostUsed=new WeakMap();
 const ritualDefs=[
  ['bloodaltar','Blood Altar',2,'attack',1,'Sacrifice a warrior; adjacent ready frontline unit gains +50% ATK, max +20, for one strike.'],
- ['falseharvest','False Harvest',2,'support',1,'Sacrifice an immature hero; adjacent immature hero gains one growth stage.'],
+ ['falseharvest','False Harvest',2,'support',1,'Sacrifice an adjacent warrior or immature hero; an adjacent immature hero, including in the protected rear, gains one growth stage.'],
  ['soulburst','Soul Burst',3,'attack',1,'Sacrifice a warrior; declare 22 damage before DEF across three enemy front cells. Defender may react.'],
  ['cursedoffering','Cursed Offering',2,'attack',1,'Sacrifice a warrior; enemy frontline target loses 12 DEF through the next round.'],
  ['shadowrebirth','Shadow Rebirth',3,'support',1,'Sacrifice a warrior of equal or higher cost; revive a fallen warrior at half HP in an empty rear cell, once per warrior.'],
- ['lastoffering','Last Offering',3,'attack',2,'Sacrifice two warriors; adjacent ready frontline hero gains a special point or four-cell area strike this round.'],
+ ['lastoffering','Last Offering',3,'attack',2,'Sacrifice two ready warriors outside the rear, at least one adjacent to the ritual; an adjacent ready hero in front or middle gains a special point or four-cell area strike this round.'],
  ['falseritual','False Ritual',2,'support',0,'Decoy only; looks like Healing Potion to the opponent.'],
  ['falseorders','False Orders',3,'support',0,'Decoy only; looks like Vitality to the opponent.']
 ];
+const RITUAL_WINDOW=4;
 const ritualKeys=ritualDefs.map(d=>d[0]),ritualActions=['spy','counterintelligence'],stationaryKeys=[...boostKeys,...ritualKeys];
-for(const [k,name,cost,ritualMode,count,desc] of ritualDefs)cards[k]={name,cost,kind:'Dark Ritual',hp:24,atk:0,def:4,ritualMode,count,cover:cost===2?'healingpotion':'vitality',glow:'#795073',short:desc,desc:desc+' Place in middle during Support; hidden as a real boost until scouted or activated. Ready next round; expires after three usable rounds. Maximum one ritual or decoy.'};
+for(const [k,name,cost,ritualMode,count,desc] of ritualDefs)cards[k]={name,cost,kind:'Dark Ritual',hp:24,atk:0,def:4,ritualMode,count,cover:cost===2?'healingpotion':'vitality',glow:'#795073',short:desc,desc:desc+' Place in middle during Support; hidden as a real boost until scouted or activated. Ready next round; expires after four usable rounds. Maximum one ritual or decoy.'};
 cards.spy={name:'Spy',cost:1,kind:'Deception',glow:'#557b80',short:'Investigate a support card',desc:'Use a ready friendly warrior action to inspect an opposing boost or concealed ritual. The card and energy are spent even if the target is harmless or counter-intelligence blocks the search.'};
 cards.counterintelligence={name:'Counter Intelligence',cost:2,kind:'Deception',glow:'#686e96',short:'Block one investigation',desc:'Secretly prepare during Support. Blocks the next Spy through the next two rounds; the opposing Spy still spends its action and energy.'};
 let ritualUsed=new WeakMap(),spyUsed=new WeakMap(),counterIntel=new WeakMap(),deadWarriors=new WeakMap(),revivedWarriors=new WeakMap(),ritualDraft=[],ritualLog='';
@@ -299,18 +300,19 @@ function placeRitual(b,k,row,i){
  consume(b,k,pool,false);b.support[i]=k;const s=freshState();s.acted=true;s.ritualRound=round;stateRows(b).support[i]=s;pointsFor(b).support[i]=0;return true
 }
 function removeUnit(b,row,i){const s=stateAt(b,row,i);release(s,'positive');release(s,'negative');b[row][i]=null;stateRows(b)[row][i]=freshState();pointsFor(b)[row][i]=0;discard++}
-function ritualVictims(b,i,k){return positions(b).filter(t=>t.row!=='retreat'&&!t.s.acted&&!t.s.resurrected&&!movementBlocked(t.s)&&stepAdjacent(physicalCell(b,'support',i),physicalCell(b,t.row,t.i))&&(k==='falseharvest'?immature(t.key):warriorKeys.includes(t.key)))}
+function ritualAdjacent(b,i,t){return stepAdjacent(physicalCell(b,'support',i),physicalCell(b,t.row,t.i))}
+function ritualVictims(b,i,k){return positions(b).filter(t=>t.row!=='retreat'&&!t.s.acted&&!t.s.resurrected&&!movementBlocked(t.s)&&(k==='lastoffering'||ritualAdjacent(b,i,t))&&(warriorKeys.includes(t.key)||k==='falseharvest'&&immature(t.key)))}
 function ritualTargets(b,i,k,victims){
  const o=opponentOf(b),notVictim=t=>!victims.some(v=>v.row===t.row&&v.i===t.i);
  if(k==='soulburst'||k==='cursedoffering')return positions(o).filter(t=>t.row==='attack'&&(k!=='cursedoffering'||!t.s.ritualCurse)).map(t=>({b:o,row:t.row,i:t.i}));
  if(k==='shadowrebirth')return [...deadFor(b)].filter(key=>!revivedFor(b).has(key)&&cards[key].cost<=cards[victims[0].key].cost&&!positions(b).some(t=>t.key===key)).flatMap(key=>Array.from({length:b.retreat.length},(_,i)=>i).filter(i=>!b.retreat[i]).map(i=>({b,row:'retreat',i,key})));
- return positions(b).filter(t=>notVictim(t)&&stepAdjacent(physicalCell(b,'support',i),physicalCell(b,t.row,t.i))&&(k==='falseharvest'?immature(t.key)&&!t.s.witch:t.row==='attack'&&!t.s.acted&&!t.s.boost&&t.s.ritualStrike!==round&&(k==='lastoffering'?!!familyOf[t.key]&&!fusionForms.includes(t.key):warriorKeys.includes(t.key)||!!familyOf[t.key]))).map(t=>({b,row:t.row,i:t.i}))
+ return positions(b).filter(t=>notVictim(t)&&stepAdjacent(physicalCell(b,'support',i),physicalCell(b,t.row,t.i))&&(k==='falseharvest'?immature(t.key)&&!t.s.witch:(t.row==='attack'||k==='lastoffering'&&t.row==='support')&&!t.s.acted&&!t.s.boost&&!t.s.reload&&!t.s.sabotaged&&t.s.ritualStrike!==round&&(k==='lastoffering'?!!familyOf[t.key]&&!fusionForms.includes(t.key)&&sideEnergy(b)>=strikeCost(t.key)&&!movementBlocked(t.s):warriorKeys.includes(t.key)||!!familyOf[t.key]))).map(t=>({b,row:t.row,i:t.i}))
 }
 function ritualOptions(b,i){
  const k=b.support[i],c=cards[k];if(!ritualKeys.includes(k)||!c.count||ritualUsed.get(b)===round||!modeAllowed(b,c.ritualMode))return [];
- const s=stateAt(b,'support',i);if(s.acted||movementBlocked(s)||round<=s.ritualRound||round>s.ritualRound+3)return [];
+ const s=stateAt(b,'support',i);if(s.acted||movementBlocked(s)||round<=s.ritualRound||round>s.ritualRound+RITUAL_WINDOW)return [];
  const v=ritualVictims(b,i,k),groups=c.count===1?v.map(x=>[x]):v.flatMap((x,j)=>v.slice(j+1).map(y=>[x,y]));
- return groups.flatMap(victims=>ritualTargets(b,i,k,victims).map(target=>({victims,target})))
+ return groups.filter(victims=>k!=='lastoffering'||victims.some(v=>ritualAdjacent(b,i,v))).flatMap(victims=>ritualTargets(b,i,k,victims).map(target=>({victims,target})))
 }
 function activateRitual(b,i,victims,target){
  const k=b.support[i],same=(a,z)=>a.b===z.b&&a.row===z.row&&a.i===z.i,option=ritualOptions(b,i).find(x=>x.victims.length===victims.length&&x.victims.every(v=>victims.some(z=>same(v,z)))&&same(x.target,target)&&x.target.key===target.key);
@@ -587,12 +589,13 @@ function readyStriker(b,row,i,cost){const k=b[row]?.[i];if(!k||stationaryKeys.in
 function canStrikeFrom(a,row,i,mode=null){
  const k=a[row]?.[i];if(!k)return false;
  const normal=normalStrikePosition(a,row,i)&&readyStriker(a,row,i,strikeCost(k));
+ const ritual=['attack','support'].includes(row)&&stateAt(a,row,i).ritualStrike===round&&!!familyOf[k]&&readyStriker(a,row,i,strikeCost(k));
  const ambush=!!activeAmbush(a,row,i)&&!movementBlocked(stateAt(a,row,i))&&readyStriker(a,row,i,2);
- return mode==='ambush'?ambush:mode===null?normal||ambush:normal
+ return mode==='ambush'?ambush:['ritualpoint','ritualarea'].includes(mode)?ritual:mode===null?normal||ambush||ritual:normal
 }
 function legalStrike(a,ar,ai,b,br,bi,mode='point'){
  const k=a[ar]?.[ai],target=b[br]?.[bi];
- if(a===b||!target||!canStrikeFrom(a,ar,ai,mode)||mode==='defense')return false;if(mode==='ambush')return sideEnergy(a)>=2&&!!activeAmbush(a,ar,ai,{b,row:br,i:bi});if(['ritualpoint','ritualarea'].includes(mode)){if(ar!=='attack'||stateAt(a,ar,ai).ritualStrike!==round)return false}else if(!attackModes(k).includes(mode))return false;
+ if(a===b||!target||!canStrikeFrom(a,ar,ai,mode)||mode==='defense')return false;if(mode==='ambush')return sideEnergy(a)>=2&&!!activeAmbush(a,ar,ai,{b,row:br,i:bi});if(['ritualpoint','ritualarea'].includes(mode)){if(!['attack','support'].includes(ar)||stateAt(a,ar,ai).ritualStrike!==round)return false}else if(!attackModes(k).includes(mode))return false;
  if(k==='catapult'||k==='arcanetower')return true;
  if(k==='ram')return br==='attack';
  if(k==='ballista')return br==='attack'||(br==='retreat'&&familyOf[target]==='eagle')||(br==='support'&&(!b.attack.some(Boolean)||familyOf[target]==='eagle'));
@@ -647,7 +650,7 @@ function onPrimaryHit(a,ar,ai,b,br,bi,attacker,source,s,weapon,damage){
 function beginStrike(a,ar,ai,b,br,bi,mode='point'){
  if(pendingStrike||!legalStrike(a,ar,ai,b,br,bi,mode)||!spend(a,mode==='ambush'?2:strikeCost(a[ar][ai])))return null;
  const ritual=['ritualpoint','ritualarea'].includes(mode);
- const attacker=a[ar][ai],source=stateAt(a,ar,ai),target=stateAt(b,br,bi),base=effectiveAttack(a,ar,ai),atk=mode==='ambush'?base-(source.boost?.atk||0)+Math.max(source.boost?.atk||0,Math.min(20,Math.floor((base-(source.boost?.atk||0))*.5))):strikePower(a,ar,ai)+(ritual?20:0),weapon=source.positive?.key;
+ const attacker=a[ar][ai],source=stateAt(a,ar,ai),target=stateAt(b,br,bi),base=effectiveAttack(a,ar,ai),atk=mode==='ambush'?base-(source.boost?.atk||0)+Math.max(source.boost?.atk||0,Math.min(20,Math.floor((base-(source.boost?.atk||0))*.5))):(ritual?base+20:strikePower(a,ar,ai)),weapon=source.positive?.key;
  if(mode==='ambush'){const amb=ambushFor(a);amb.spent=true;ambushes.delete(a);discard++;}
  commitMode(a,'attack');source.ritualStrike=-1;spendAttackBoost(source);source.acted=true;if(ar==='support')source.retreatStrikeRound=-1;
  const cells=mode==='ritualarea'?areaCells(b,br,bi,4):mode==='area'?areaCells(b,br,bi,areaProfiles[attacker][0]):[bi];
@@ -826,7 +829,7 @@ function advanceRound(){
  if(combatLocked())return;
  if(previewWinner){hint('Preview ended. Reset to start again.');return}round++;for(const b of [board,enemy])pruneAmbush(b);
  // Evaluate natural gains together so a stolen point is not applied twice.
- for(const b of [board,enemy]){if(counterIntel.has(b)&&counterIntel.get(b)<round){counterIntel.delete(b);discard++}for(const t of positions(b))if(ritualKeys.includes(t.key)&&round>t.s.ritualRound+3)removeUnit(b,t.row,t.i)}
+ for(const b of [board,enemy]){if(counterIntel.has(b)&&counterIntel.get(b)<round){counterIntel.delete(b);discard++}for(const t of positions(b))if(ritualKeys.includes(t.key)&&round>t.s.ritualRound+RITUAL_WINDOW)removeUnit(b,t.row,t.i)}
  const all=[...positions(board),...positions(enemy)], grants=[];
  const natural=[board,enemy].flatMap(b=>positions(b).filter(t=>naturalEligible(b,t.row,t.i)).sort((a,z)=>a.s.lastNatural-z.s.lastNatural).slice(0,2));
  for(const t of natural){
@@ -837,7 +840,7 @@ function advanceRound(){
  for(const t of grants)gain(t.b,t.row,t.i,1);
  for(const t of all){if(!t.b[t.row][t.i])continue;const s=t.s;if(t.key==='solareagle'&&t.row!=='retreat')heal(t.b,t.row,t.i,6);if(s.positive?.key==='charm')gain(t.b,t.row,t.i,1);if(s.negative?.key==='plagueseal')hurt(t.b,t.row,t.i,5);if(!t.b[t.row][t.i])continue;if(s.poison){hurt(t.b,t.row,t.i,5);s.poison--}if(!t.b[t.row][t.i])continue;for(const slot of ['positive','negative'])if(s[slot]&&!['mirror','shield','flamesword','venomclaw','frostspear'].includes(s[slot].key)&&--s[slot].left===0)release(s,slot)}
  for(const t of all)for(const k of ['guard','witch','plague','weak','frost','root','caged','rally','exposed','reload','sabotaged','fortified','fusionsealed','unstable','braced','ritualCurse'])t.s[k]=Math.max(0,t.s[k]-1);
- for(const t of [...positions(board),...positions(enemy)]){if(t.s.boost&&t.s.boost.expires<round)t.s.boost=null;if(t.s.ritualStrike<round)t.s.ritualStrike=-1;if(t.s.retreatStrikeRound<round)t.s.retreatStrikeRound=-1;t.s.acted=false;t.s.intercepted=false;t.s.aided=false}updateResolve();roundChoices=new WeakMap();if(!previewWinner)drawRound();freeze=Math.max(0,freeze-1);const bonus=fieldActive('manatide')?1:0;energy=Math.min(10,energy+3+bonus-(incomePenalty.get(board)||0));enemyEnergy=Math.min(10,enemyEnergy+3+bonus-(incomePenalty.get(enemy)||0));tickFields();for(const b of [board,enemy])if(domeState.get(b)>0)domeState.set(b,domeState.get(b)-1);incomePenalty.delete(board);incomePenalty.delete(enemy);tacticSource=null;fusionSource=null;trapMode=false;trapSource=null;selected=null;selectedCard=null;parasiteTarget=null;render();hint(previewWinner||'Round '+round+' — growth, pressure and temporary effects resolved.')
+ for(const t of [...positions(board),...positions(enemy)]){if(t.s.boost&&t.s.boost.expires<round)t.s.boost=null;if(t.s.ritualStrike<round)t.s.ritualStrike=-1;if(t.s.retreatStrikeRound<round)t.s.retreatStrikeRound=-1;t.s.acted=false;t.s.intercepted=false;t.s.aided=false}updateResolve();roundChoices=new WeakMap();if(!previewWinner)drawRound();freeze=Math.max(0,freeze-1);const bonus=fieldActive('manatide')?1:0;energy=Math.min(10,energy+3+bonus-(incomePenalty.get(board)||0));enemyEnergy=Math.min(10,enemyEnergy+3+bonus-(incomePenalty.get(enemy)||0));tickFields();for(const b of [board,enemy])if(domeState.get(b)>0)domeState.set(b,domeState.get(b)-1);incomePenalty.delete(board);incomePenalty.delete(enemy);ritualDraft=[];tacticSource=null;fusionSource=null;trapMode=false;trapSource=null;selected=null;selectedCard=null;parasiteTarget=null;render();hint(previewWinner||'Round '+round+' — growth, pressure and temporary effects resolved.')
 }
 const $=id=>document.getElementById(id);
 let collectionChoice='dragon', collectionStage=0, supportChoice='milk';
