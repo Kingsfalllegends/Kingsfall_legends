@@ -250,7 +250,7 @@ const attachmentArt=Object.fromEntries(attachmentKeys.slice(0,6).map((k,i)=>[k,{
 const trapKeys=["trap","swamp","cage","energythief","falsetrap","magicweb"];
 const trapArt=Object.fromEntries(trapKeys.map((k,i)=>[k,{x:i%3*50,y:Math.floor(i/3)*100}]));
 const extraKeys=["crossbow","runesmith","warcry","siegesigil","severenchantment","supplycut","fieldrotation","scout"],tacticKeys=[...extraKeys.slice(2),'ambush'];
-cards.ambush={name:'Feigned Retreat',kind:'Tactic',cost:2,short:'Hidden counterattack',desc:'Secretly prepare a ready front unit, then retreat one row and surrender its cell. If an enemy enters that cell, a single counterattack on the following round costs 2 energy and gains 50% ATK, capped at +20. Can also be played as a retreat reaction; movement costs extra. Expires if no entry by the end of the following round.',glow:'#68714c',art:'thorn'};
+cards.ambush={name:'Feigned Retreat',kind:'Tactic',cost:2,short:'Hidden counterattack',desc:'Secretly prepare a ready front unit, then retreat one row and surrender its cell. A prepared unit can react to an attack without Swift Escape, paying only movement energy. The enemy has through the next two rounds to enter that cell. Counter once, on entry round or the next round when ready and in Attack mode, for 2 energy and +50% ATK (max +20). The intruder must remain in that cell. If it leaves or the ambusher leaves the middle, the plan ends.',glow:'#68714c',art:'thorn'};
 cards.potion.desc='Reaction card · Move a fighter one row backward and surrender its previous front cell.';
 
 const warriorKeys=["knight","swordsman","archer","spearman","berserker","guardian","battlemage","assassin","shieldbearer","spellbreaker",...extraKeys.slice(0,2)];
@@ -528,7 +528,7 @@ function readyStriker(b,row,i,cost){const k=b[row]?.[i];if(!k||boostKeys.include
 function canStrikeFrom(a,row,i,mode=null){
  const k=a[row]?.[i];if(!k)return false;
  const normal=normalStrikePosition(a,row,i)&&readyStriker(a,row,i,strikeCost(k));
- const ambush=!!activeAmbush(a,row,i)&&readyStriker(a,row,i,2);
+ const ambush=!!activeAmbush(a,row,i)&&!movementBlocked(stateAt(a,row,i))&&readyStriker(a,row,i,2);
  return mode==='ambush'?ambush:mode===null?normal||ambush:normal
 }
 function legalStrike(a,ar,ai,b,br,bi,mode='point'){
@@ -595,10 +595,12 @@ function beginStrike(a,ar,ai,b,br,bi,mode='point'){
 }
 function escapeOptions(p=pendingStrike,ambush=false){
  if(!p||p.reacted||p.br!=='attack')return [];
- const b=p.b,pool=b===board?hand:enemyHand;if(!pool.includes(ambush?'ambush':'potion')||ambush&&pruneAmbush(b))return [];
+ const b=p.b,pool=b===board?hand:enemyHand,plan=pruneAmbush(b),prepared=ambush==='prepared',newPlan=ambush===true;
+ if(prepared?(!plan||plan.retreated):newPlan?(!pool.includes('ambush')||plan):!pool.includes('potion'))return [];
  const out=[];for(const i of p.cells){const src=physicalCell(b,'attack',i);if(!src||!b.attack[i])continue;
+  if(prepared&&(plan.unit!==stateAt(b,'attack',i)||!sameCell(plan.cell,src)))continue;
   const row=src.origin===b?'support':'attack';
-  for(let j=0;j<physicalSize(b,row);j++){const dest={origin:b,row,i:j},m=movementPlan(b,'attack',i,dest,true);if(m&&(!ambush||src.origin===b&&row==='support'&&sideEnergy(b)>=m.cost+cards.ambush.cost))out.push({from:i,to:j,toRow:row,dest})}
+  for(let j=0;j<physicalSize(b,row);j++){const dest={origin:b,row,i:j},m=movementPlan(b,'attack',i,dest,true);if(m&&(!(prepared||newPlan)||src.origin===b&&row==='support'&&sideEnergy(b)>=m.cost+(newPlan?cards.ambush.cost:0)))out.push({from:i,to:j,toRow:row,dest})}
  }return out
 }
 function defenseOptions(p=pendingStrike){
@@ -613,10 +615,9 @@ function reactDefense(k,i){
 function reactEscape(from,to,toRow=null,ambush=false){
  const p=pendingStrike,opt=escapeOptions(p,ambush).find(x=>x.from===from&&x.to===to&&(!toRow||x.toRow===toRow));if(!p||!opt)return false;
  const b=p.b,pool=b===board?hand:enemyHand;
- if(ambush){ambushes.set(b,{unit:stateAt(b,'attack',from),cell:physicalCell(b,'attack',from),retreated:false,expires:round+1,trigger:null,spent:false})}
- if(!moveToPhysical(b,'attack',from,opt.dest,true)){if(ambush)ambushes.delete(b);return false}
- if(ambush)spend(b,cards.ambush.cost);else discard++;
- pool.splice(pool.indexOf(ambush?'ambush':'potion'),1);p.reacted=true;return true
+ if(ambush===true){ambushes.set(b,{unit:stateAt(b,'attack',from),cell:physicalCell(b,'attack',from),retreated:false,expires:round+1,trigger:null,spent:false})}
+ if(!moveToPhysical(b,'attack',from,opt.dest,true)){if(ambush===true)ambushes.delete(b);return false}
+ if(ambush===true){spend(b,cards.ambush.cost);pool.splice(pool.indexOf('ambush'),1)}else if(ambush!=='prepared'){discard++;pool.splice(pool.indexOf('potion'),1)}p.reacted=true;return true
 }
 function resolveStrike(){
  const p=pendingStrike;if(!p)return null;pendingStrike=null;
@@ -679,7 +680,7 @@ function showStrikeResult(result){strikeMode=false;strikeSource=null;chosenAttac
 function renderCombatPanel(){
  const panel=$('combat-panel');panel.replaceChildren();
  const add=(label,fn)=>{const el=document.createElement('button');el.className='reset';el.textContent=label;el.onclick=fn;panel.append(el)};
- if(pendingStrike){const p=pendingStrike;panel.append(cards[p.attacker].name+' · '+modeLabels[p.mode]+' · '+p.cells.length+' selected cell(s). Defender may react once.');for(const opt of escapeOptions(p))add('Escape '+cards[p.b.attack[opt.from]].name+' → '+(opt.toRow==='support'?'middle':'home front')+' '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow)){render();hint(p.mode==='tracking'?'Territory lost. Tracking follows the escaped unit.':'Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of escapeOptions(p,true))add('Private retreat option → middle '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow,true)){render();hint('Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of defenseOptions(p))add(cards[opt.k].name+' → '+cards[p.b[p.br][opt.i]].name,()=>{if(reactDefense(opt.k,opt.i)){render();hint('Defensive reaction used. Round choice unchanged.')}});for(const opt of boostReactionOptions(p))add(cards[opt.k].name+' → '+cards[p.b.attack[opt.to]].name,()=>{if(transferBoost(p.b,opt.from,opt.to,true)){render();hint('Defensive boost transferred.')}});add('Resolve attack',()=>{const result=resolveStrike();if(result)showStrikeResult(result)});return}
+ if(pendingStrike){const p=pendingStrike;panel.append(cards[p.attacker].name+' · '+modeLabels[p.mode]+' · '+p.cells.length+' selected cell(s). Defender may react once.');for(const opt of escapeOptions(p))add('Escape '+cards[p.b.attack[opt.from]].name+' → '+(opt.toRow==='support'?'middle':'home front')+' '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow)){render();hint(p.mode==='tracking'?'Territory lost. Tracking follows the escaped unit.':'Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of escapeOptions(p,'prepared'))add('Private prepared retreat → middle '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow,'prepared')){render();hint('Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of escapeOptions(p,true))add('Private retreat option → middle '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow,true)){render();hint('Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of defenseOptions(p))add(cards[opt.k].name+' → '+cards[p.b[p.br][opt.i]].name,()=>{if(reactDefense(opt.k,opt.i)){render();hint('Defensive reaction used. Round choice unchanged.')}});for(const opt of boostReactionOptions(p))add(cards[opt.k].name+' → '+cards[p.b.attack[opt.to]].name,()=>{if(transferBoost(p.b,opt.from,opt.to,true)){render();hint('Defensive boost transferred.')}});add('Resolve attack',()=>{const result=resolveStrike();if(result)showStrikeResult(result)});return}
  if(!strikeMode||!strikeSource)return;
  const t=strikeSource,k=t.b[t.row]?.[t.i];if(!k)return;
  panel.append(cards[k].name+' — choose one action:'+(t.row==='support'&&!siegeKeys.includes(k)&&!middleRanged(k)?(retreatStrikeReady(t.b,t.row,t.i)?' Retreat strike: 75% power, this round only.':' Normal attacks require a retreat from the front last round.') :''));
@@ -755,7 +756,7 @@ function tacticClick(b,row,i){
  const k=selectedCard,t={b,row,i};
  if(k==='scout'){hint('Choose an opposing trap slot.');return}
  if(k==='fieldrotation'&&!tacticSource){if(b!==board||!b[row][i]||!['attack','support'].includes(row)||stateAt(b,row,i).acted||movementBlocked(stateAt(b,row,i))){hint('Choose a ready friendly front or middle unit.');return}tacticSource=t;hint('Choose a ready friendly unit in the other row.');return}
- if(playTactic(board,k,k==='fieldrotation'?tacticSource:t,k==='fieldrotation'?t:null)){if(k==='ambush'){selectedCard=null;selected=null;render();hint('Private tactic prepared.')}else finishTactic(k);}else hint('Tactic unavailable: check target, energy, and card supply.')
+ if(playTactic(board,k,k==='fieldrotation'?tacticSource:t,k==='fieldrotation'?t:null)){if(k==='ambush'){selectedCard=null;selected=null;render();hint('Private tactic prepared. Retreat now, next round, or as a defensive reaction without Swift Escape.')}else finishTactic(k);}else hint('Tactic unavailable: check target, energy, and card supply.')
 }
 function inspectUnit(b,row,i){const k=b[row][i];if(!k)return;inspect(k);const s=stateAt(b,row,i);$('detail').append(' Current HP '+hpAt(b,row,i)+' · ATK '+effectiveAttack(b,row,i)+' · DEF '+effectiveDefense(b,row,i)+(s.boost?' · '+boostName(s):'')+'. '+['positive','negative'].filter(slot=>s[slot]).map(slot=>cards[s[slot].key].name+' ('+s[slot].left+' remaining)').join(' · '))}
 function pointsFor(b){if(!progress.has(b))progress.set(b,Object.fromEntries(rows.map(row=>[row,Array(b[row].length).fill(0)])));return progress.get(b)}
@@ -789,22 +790,24 @@ function previewFormation(side){const a=$ (side+'-formation').value.split('-').m
 function initFormationControls(){for(const side of ['own','enemy']){const hs=$(side+'-hero');for(const k of fighters){const o=document.createElement('option');o.value=k;o.textContent=cards[starter(k)].name+' · '+cards[starter(k)].cost+' energy';hs.append(o)}hs.value='dragon';const el=$(side+'-formation');for(const a of formations){const key=a.join('-'),o=document.createElement('option');o.value=key;o.textContent=key+(formationNames[key]?' · '+formationNames[key]:'');el.append(o)}el.onchange=()=>previewFormation(side)}$('apply-formation').onclick=()=>reset($('own-formation').value.split('-').map(Number),$('enemy-formation').value.split('-').map(Number))}
 let territories=new WeakMap(),ambushes=new WeakMap();
 function ambushFor(b){return ambushes.get(b)}
-function pruneAmbush(b){const a=ambushFor(b);if(a&&(!aliveState(b,a.unit)||round>a.expires)){ambushes.delete(b);if(!a.spent)discard++;return null}return a}
+function cancelAmbush(b){const a=ambushFor(b);if(a){ambushes.delete(b);if(!a.spent)discard++}return null}
+function pruneAmbush(b){const a=ambushFor(b);if(!a)return null;const t=aliveState(b,a.unit);if(!t||round>a.expires||a.retreated&&t.row!=='support')return cancelAmbush(b);if(a.trigger){const o=opponentOf(b),u=aliveState(o,a.trigger.unit);if(!u||!sameCell(physicalCell(o,u.row,u.i),a.cell))return cancelAmbush(b)}return a}
 function armAmbush(b,t){
  if(!t||t.b!==b||t.row!=='attack'||!b.attack[t.i]||boostKeys.includes(b.attack[t.i])||siegeKeys.includes(b.attack[t.i])||fusionForms.includes(b.attack[t.i])||stateAt(b,'attack',t.i).acted||movementBlocked(stateAt(b,'attack',t.i))||pruneAmbush(b))return false;
  const c=physicalCell(b,'attack',t.i);if(c.origin!==b)return false;
  ambushes.set(b,{unit:stateAt(b,'attack',t.i),cell:c,retreated:false,expires:round+1,trigger:null,spent:false});return true
 }
 function activeAmbush(b,row,i,target=null){
- const a=pruneAmbush(b);if(!a||!a.retreated||a.spent||!a.trigger||round!==a.trigger.round+1||stateAt(b,row,i)!==a.unit||row!=='support')return null;
+ const a=pruneAmbush(b);if(!a||!a.retreated||a.spent||!a.trigger||(round<a.trigger.round||round>a.trigger.round+1)||stateAt(b,row,i)!==a.unit||row!=='support')return null;
  const o=opponentOf(b),t=aliveState(o,a.trigger.unit);
  if(!t||!sameCell(physicalCell(o,t.row,t.i),a.cell))return null;
  return !target||target.b===o&&target.row===t.row&&target.i===t.i?a:null
 }
 function noteAmbushRetreat(b,m){
  const a=pruneAmbush(b);if(!a||a.unit!==m.s||a.retreated||!sameCell(a.cell,m.src)||m.dest.origin!==b||m.dest.row!=='support')return;
- a.retreated=true;a.expires=round+1;territories.get(m.src.origin)[m.src.i]=opponentOf(b)
+ a.retreated=true;a.expires=round+2;territories.get(m.src.origin)[m.src.i]=opponentOf(b)
 }
+function noteAmbushDeparture(b,src,s){const o=opponentOf(b),a=ambushFor(o);if(a?.trigger?.unit===s&&sameCell(a.cell,src))cancelAmbush(o)}
 function noteAmbushEntry(b,dest,s){
  const owner=dest.origin;if(owner===b)return;const a=pruneAmbush(owner);
  if(a&&a.retreated&&!a.trigger&&sameCell(a.cell,dest)){a.trigger={unit:s,round};a.expires=round+1}
@@ -860,7 +863,7 @@ function moveToPhysical(b,fromRow,from,dest,reaction=false){
  b[fromRow][from]=null;stateRows(b)[fromRow][from]=freshState();pointsFor(b)[fromRow][from]=0;
  b[t.row][t.i]=m.k;stateRows(b)[t.row][t.i]=m.s;pointsFor(b)[t.row][t.i]=gp;m.s.acted=true;m.s.retreatStrikeRound=fromRow==='attack'&&t.row==='support'?round+1:-1;
  if(m.actualReaction)territories.get(m.src.origin)[m.src.i]=opponentOf(b);
- noteAmbushRetreat(b,m);noteAmbushEntry(b,dest,m.s);
+ noteAmbushDeparture(b,m.src,m.s);noteAmbushRetreat(b,m);noteAmbushEntry(b,dest,m.s);
  if(dest.origin!==b&&dest.row==='attack'){const slot=dest.i<physicalSize(dest.origin,'attack')/2?0:1;enterTrap(b,t.row,t.i,dest.origin,slot,true)}
  return true
 }
