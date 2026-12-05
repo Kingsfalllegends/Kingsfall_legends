@@ -670,8 +670,8 @@ function defendHit(b,row,i,damage,allowHelper=true){
  if(damage>0&&s.positive?.key==='mirror'){reflection=Math.floor(damage/2);release(s,'positive')}
  return {damage,reflection}
 }
-function baseHit(attacker,atk,b,br,bi){
- const target=b[br][bi];let def=effectiveDefense(b,br,bi);
+function baseHit(attacker,atk,b,br,bi,bonusDefense=0){
+ const target=b[br][bi];let def=effectiveDefense(b,br,bi)+bonusDefense;
  if((attacker==='fire'&&(target==='ice'||familyOf[target]==='spider'))||(attacker==='ice'&&target==='fire'))atk+=8;
  if(attacker==='acidscorpion')def=Math.max(0,def-8);if(attacker==='venomfang')def=Math.max(0,def-5);if(attacker==='titanbeast')def=Math.floor(def/2);
  if(attacker==='spearman'&&def>=15)def=Math.floor(def/2);if(attacker==='crossbow')def=Math.max(0,def-5);
@@ -763,7 +763,7 @@ function resolveStrikeCore(){
   const gi=b.attack.findIndex((k,i)=>k==='guardian'&&!stateAt(b,'attack',i).intercepted);
   if(gi>=0){br='attack';bi=gi;stateAt(b,br,bi).intercepted=true;intercepted=true}
  }
- const s=stateAt(b,br,bi),power=Math.max(1,Math.round(atk*(mode==='point'?pointPower(attacker):1))),hit=defendHit(b,br,bi,Math.max(1,baseHit(attacker,power,b,br,bi)-(p.falseWeak===bi&&br==='attack'?12:0)));
+ const s=stateAt(b,br,bi),power=Math.max(1,Math.round(atk*(mode==='point'?pointPower(attacker):1))),hit=defendHit(b,br,bi,baseHit(attacker,power,b,br,bi,p.falseWeak===bi&&br==='attack'?12:0));
  damage=hit.damage;reflection=hit.reflection;hurt(b,br,bi,damage,attacker==='ice');onPrimaryHit(a,ar,ai,b,br,bi,attacker,source,s,weapon,damage);
  if(reflection&&a[ar][ai])hurt(a,ar,ai,reflection);
  return {damage,reflection,splash,hits:1,intercepted}
@@ -847,7 +847,7 @@ function playTactic(a,k,target=null,other=null){
  case 'ambush':if(!valid(target,a)||!armAmbush(a,target))return false;break;
  case 'warcry':{
   if(!valid(target,a)||target.row!=='attack')return false;
-  const ids=[target.i,...adjacent(a,'attack',target.i)].filter(i=>{const s=stateAt(a,'attack',i);return !s.acted&&!s.rally});
+  const ids=[target.i,...adjacent(a,'attack',target.i)].filter(i=>{const s=stateAt(a,'attack',i);return !stationaryKeys.includes(a.attack[i])&&!s.acted&&!s.rally});
   if(!ids.length)return false;for(const i of ids)stateAt(a,'attack',i).rally=2;break;
  }
  case 'siegesigil':{
@@ -915,7 +915,7 @@ function ambushFor(b){return ambushes.get(b)}
 function cancelAmbush(b){const a=ambushFor(b);if(a){ambushes.delete(b);if(!a.spent)discard++}return null}
 function pruneAmbush(b){const a=ambushFor(b);if(!a)return null;const t=aliveState(b,a.unit);if(!t||round>a.expires||a.retreated&&t.row!=='support')return cancelAmbush(b);if(a.trigger){const o=opponentOf(b),u=aliveState(o,a.trigger.unit);if(!u||!sameCell(physicalCell(o,u.row,u.i),a.cell))return cancelAmbush(b)}return a}
 function armAmbush(b,t){
- if(!t||t.b!==b||t.row!=='attack'||!b.attack[t.i]||boostKeys.includes(b.attack[t.i])||siegeKeys.includes(b.attack[t.i])||fusionForms.includes(b.attack[t.i])||stateAt(b,'attack',t.i).acted||movementBlocked(stateAt(b,'attack',t.i))||pruneAmbush(b))return false;
+ if(!t||t.b!==b||t.row!=='attack'||!b.attack[t.i]||stationaryKeys.includes(b.attack[t.i])||siegeKeys.includes(b.attack[t.i])||fusionForms.includes(b.attack[t.i])||stateAt(b,'attack',t.i).acted||movementBlocked(stateAt(b,'attack',t.i))||pruneAmbush(b))return false;
  const c=physicalCell(b,'attack',t.i);if(c.origin!==b)return false;
  ambushes.set(b,{unit:stateAt(b,'attack',t.i),cell:c,retreated:false,expires:round+1,trigger:null,spent:false});return true
 }
