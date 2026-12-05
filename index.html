@@ -116,7 +116,7 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 <details class="deck-builder" id="deck-builder"><summary>DECK BUILDER · <b id="deck-count">30 / 30</b></summary><p class="note">30 different cards, in addition to your starting hero and Swordsman. Include at least 6 recruits, including 3 low-cost warriors. Evolution and Fusion require their prerequisites. Save before starting a new preview.</p><div class="deck-actions"><button class="reset" id="deck-default">Balanced deck</button><button class="reset" id="deck-clear">Clear draft</button><button class="reset" id="deck-save">Save &amp; start</button></div><div id="deck-status" role="status" aria-live="polite"></div><label class="deck-filter">Filter cards <select id="deck-category"></select></label><div id="deck-chosen" class="deck-chosen"></div><div id="deck-catalog" class="deck-catalog"></div></details><div class="hand-label"><span>HAND <b id="hand-count">6 / 8</b> · DECK <b id="draw-count">24</b></span><span>DISCARD <b id="discard-count">0</b></span></div><div class="note" id="draw-status" aria-live="polite"></div><div id="hand" class="hand"></div>
 <section id="combat-panel" class="combat-panel" aria-live="polite"></section><div class="detail" id="detail" aria-live="polite"><b>Ancient Wilds</b> — Choose a card to inspect its abilities, or select a fighter to preview retreat.</div>
 <section class="round-choice"><div>Territory: <b id="territory-count">0 captured / 0 lost</b></div><div>Your round: <b id="own-round-mode">Uncommitted</b> · Opponent: <b id="enemy-round-mode">Uncommitted</b></div><small>Attack or Support: the first successful action locks your choice for this round. Defensive reactions are exempt.</small></section><div class="growth-controls"><button class="reset" id="grow">Advance round</button><button class="reset" id="strike">Test strike</button><button class="reset" id="test-trap">Test trap</button><span>Opp. energy <b id="enemy-energy">4</b></span><span id="battle-status" aria-live="polite"></span><span>Round <b id="round-count">0</b> · 2 GP/stage · rear growth every 2 rounds · max 2 natural GP/side</span></div><div class="bottom"><div class="hint" id="hint" aria-live="polite">Formation and card layout demo.</div><button class="reset" id="reset">Reset</button><button class="end" id="end-round">End Round</button></div>
-<details class="collection" open><summary>Card Collection · 157 forms and cards</summary><p class="note">Browse each growth stage. Heroes start in the rear as babies and can deploy to a free frontline slot at any age. The rear is protected from ordinary strikes; eligible siege units can reach it. Cards and traps may still affect eligible targets.</p><div class="stage-tabs" id="stage-tabs" aria-label="Collection stage"></div><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
+<details class="collection" open><summary>Card Collection · 158 forms and cards</summary><p class="note">Browse each growth stage. Heroes start in the rear as babies and can deploy to a free frontline slot at any age. The rear is protected from ordinary strikes; eligible siege units can reach it. Cards and traps may still affect eligible targets.</p><div class="stage-tabs" id="stage-tabs" aria-label="Collection stage"></div><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
 </div></div>
 <script>
 'use strict';
@@ -248,7 +248,10 @@ const offensiveArt=Object.fromEntries(offensiveKeys.map((k,i)=>[k,{x:i%2*100,y:M
 const attachmentArt=Object.fromEntries(attachmentKeys.slice(0,6).map((k,i)=>[k,{x:i%3*50,y:Math.floor(i/3)*100}]));
 const trapKeys=["trap","swamp","cage","energythief","falsetrap","magicweb"];
 const trapArt=Object.fromEntries(trapKeys.map((k,i)=>[k,{x:i%3*50,y:Math.floor(i/3)*100}]));
-const extraKeys=["crossbow","runesmith","warcry","siegesigil","severenchantment","supplycut","fieldrotation","scout"],tacticKeys=extraKeys.slice(2);
+const extraKeys=["crossbow","runesmith","warcry","siegesigil","severenchantment","supplycut","fieldrotation","scout"],tacticKeys=[...extraKeys.slice(2),'ambush'];
+cards.ambush={name:'Feigned Retreat',kind:'Tactic',cost:2,short:'Hidden counterattack',desc:'Secretly prepare a ready front unit, then retreat one row and surrender its cell. If an enemy enters that cell, a single counterattack on the following round costs 2 energy and gains 50% ATK, capped at +20. Can also be played as a retreat reaction; movement costs extra. Expires if no entry by the end of the following round.',glow:'#68714c',art:'thorn'};
+cards.potion.desc='Reaction card · Move a fighter one row backward and surrender its previous front cell.';
+
 const warriorKeys=["knight","swordsman","archer","spearman","berserker","guardian","battlemage","assassin","shieldbearer","spellbreaker",...extraKeys.slice(0,2)];
 const rangedKeys=['archer','battlemage','crossbow','runesmith','stormeagle','solareagle'];
 const extraArt=Object.fromEntries(extraKeys.map((k,i)=>[k,{x:i%4*100/3,y:Math.floor(i/4)*100}]));
@@ -454,7 +457,7 @@ function attackValue(c,s){const k=s.positive?.key;return Math.round((c.atk+(k===
 function effectiveAttack(b,row,i){return Math.max(1,attackValue(cards[b[row][i]],stateAt(b,row,i))+fieldAttack(b,row,b[row][i]))}
 function sideEnergy(b){return b===board?energy:enemyEnergy}
 function spend(b,n){if(sideEnergy(b)<n)return false;if(b===board)energy-=n;else enemyEnergy-=n;return true}
-const modeLabels={point:'Point',area:'Area',tracking:'Tracking',defense:'Defensive stance'};
+const modeLabels={point:'Point',area:'Area',tracking:'Tracking',defense:'Defensive stance',ambush:'Ambush counter'};
 const areaProfiles={fire:[4,.60],dragon_adult:[3,.55],golem:[3,.65],golem_young:[2,.65],volcanicgolem:[4,.60],hydra:[4,.55],thunderdragon:[3,.60],battlemage:[3,.65],infernodragon:[4,.60],titanbeast:[3,.65],silkhydra:[3,.60],solardragon:[4,.60],celestialdragon:[4,.60],arcanetower:[3,.65]};
 const trackingUnits=new Set(['wolf','wolf_young','wolf_baby','spectralwolf','bloodwolf','eagle','stormeagle','assassin','moonwing','venomfang','nightmarespider','celestialdragon']);
 const defensiveUnits=new Set(['knight','guardian','shieldbearer','golem','golem_young','crystalgolem','armoredminotaur','royalscorpion','ice','crystaldragon','diamonddragon','titanbeast']);
@@ -463,10 +466,12 @@ function pointPower(k){return k==='fire'?1.35:1}
 function modeSummary(k){return attackModes(k).map(m=>m==='area'?'Area (up to '+areaProfiles[k][0]+' cells, '+Math.round(areaProfiles[k][1]*100)+'% ATK)':m==='point'&&pointPower(k)>1?'Point (135% ATK)':m==='tracking'?'Tracking (follows a reacting target)':m==='defense'?'Defense (halve next hit through next round)':modeLabels[m]).join(' · ')}
 let pendingStrike=null,chosenAttackMode=null;
 function strikeCost(k){return ['catapult','arcanetower'].includes(k)||fusionForms.includes(k)?2:1}
-function canStrikeFrom(a,row,i){const k=a[row]?.[i];if(!k||!modeAllowed(a,'attack'))return false;const s=stateAt(a,row,i);return !s.acted&&!s.reload&&!s.sabotaged&&sideEnergy(a)>=strikeCost(k)&&(siegeKeys.includes(k)?row==='support':row==='attack'||(row==='support'&&(rangedKeys.includes(k)||['skyserpent','celestialdragon'].includes(k))))}
+function middleRanged(k){return rangedKeys.includes(k)||['skyserpent','celestialdragon'].includes(k)}
+function strikePower(a,row,i){const k=a[row][i],atk=effectiveAttack(a,row,i);return row==='support'&&!siegeKeys.includes(k)&&!middleRanged(k)?Math.max(1,Math.floor(atk*.75)):atk}
+function canStrikeFrom(a,row,i){const k=a[row]?.[i];if(!k||!modeAllowed(a,'attack'))return false;const s=stateAt(a,row,i);return !s.acted&&!s.reload&&!s.sabotaged&&sideEnergy(a)>=strikeCost(k)&&(siegeKeys.includes(k)?row==='support':row==='attack'||row==='support')}
 function legalStrike(a,ar,ai,b,br,bi,mode='point'){
  const k=a[ar]?.[ai],target=b[br]?.[bi];
- if(a===b||!target||!canStrikeFrom(a,ar,ai)||mode==='defense'||!attackModes(k).includes(mode))return false;
+ if(a===b||!target||!canStrikeFrom(a,ar,ai)||mode==='defense')return false;if(mode==='ambush')return sideEnergy(a)>=2&&!!activeAmbush(a,ar,ai,{b,row:br,i:bi});if(!attackModes(k).includes(mode))return false;
  if(k==='catapult'||k==='arcanetower')return true;
  if(k==='ram')return br==='attack';
  if(k==='ballista')return br==='attack'||(br==='retreat'&&familyOf[target]==='eagle')||(br==='support'&&(!b.attack.some(Boolean)||familyOf[target]==='eagle'));
@@ -518,18 +523,19 @@ function onPrimaryHit(a,ar,ai,b,br,bi,attacker,source,s,weapon,damage){
  if(attacker==='sunhorn')hurt(a,ar,ai,6);if(attacker==='berserkminotaur')hurt(a,ar,ai,5)
 }
 function beginStrike(a,ar,ai,b,br,bi,mode='point'){
- if(pendingStrike||!legalStrike(a,ar,ai,b,br,bi,mode)||!spend(a,strikeCost(a[ar][ai])))return null;
- const attacker=a[ar][ai],source=stateAt(a,ar,ai),target=stateAt(b,br,bi),atk=effectiveAttack(a,ar,ai),weapon=source.positive?.key;
+ if(pendingStrike||!legalStrike(a,ar,ai,b,br,bi,mode)||!spend(a,mode==='ambush'?2:strikeCost(a[ar][ai])))return null;
+ const attacker=a[ar][ai],source=stateAt(a,ar,ai),target=stateAt(b,br,bi),base=effectiveAttack(a,ar,ai),atk=mode==='ambush'?base+Math.min(20,Math.floor(base*.5)):strikePower(a,ar,ai),weapon=source.positive?.key;
+ if(mode==='ambush'){const amb=ambushFor(a);amb.spent=true;ambushes.delete(a);discard++;}
  commitMode(a,'attack');source.acted=true;
  const cells=mode==='area'?areaCells(b,br,bi,areaProfiles[attacker][0]):[bi];
  pendingStrike={a,ar,ai,b,br,bi,mode,attacker,source,target,atk,weapon,cells,reacted:false};return pendingStrike
 }
-function escapeOptions(p=pendingStrike){
+function escapeOptions(p=pendingStrike,ambush=false){
  if(!p||p.reacted||p.br!=='attack')return [];
- const b=p.b,pool=b===board?hand:enemyHand;if(!pool.includes('potion'))return [];
+ const b=p.b,pool=b===board?hand:enemyHand;if(!pool.includes(ambush?'ambush':'potion')||ambush&&pruneAmbush(b))return [];
  const out=[];for(const i of p.cells){const src=physicalCell(b,'attack',i);if(!src||!b.attack[i])continue;
   const row=src.origin===b?'support':'attack';
-  for(let j=0;j<physicalSize(b,row);j++){const dest={origin:b,row,i:j},m=movementPlan(b,'attack',i,dest,true);if(m)out.push({from:i,to:j,toRow:row,dest})}
+  for(let j=0;j<physicalSize(b,row);j++){const dest={origin:b,row,i:j},m=movementPlan(b,'attack',i,dest,true);if(m&&(!ambush||src.origin===b&&row==='support'&&sideEnergy(b)>=m.cost+cards.ambush.cost))out.push({from:i,to:j,toRow:row,dest})}
  }return out
 }
 function defenseOptions(p=pendingStrike){
@@ -541,10 +547,13 @@ function reactDefense(k,i){
  const b=p.b,pool=b===board?hand:enemyHand;if(!spend(b,cards[k].cost))return false;
  stateAt(b,p.br,i).positive={key:k,left:cards[k].duration};pool.splice(pool.indexOf(k),1);p.reacted=true;return true
 }
-function reactEscape(from,to,toRow=null){
- const p=pendingStrike,opt=escapeOptions(p).find(x=>x.from===from&&x.to===to&&(!toRow||x.toRow===toRow));if(!p||!opt)return false;
- if(!moveToPhysical(p.b,'attack',from,opt.dest,true))return false;
- const pool=p.b===board?hand:enemyHand;pool.splice(pool.indexOf('potion'),1);discard++;p.reacted=true;return true
+function reactEscape(from,to,toRow=null,ambush=false){
+ const p=pendingStrike,opt=escapeOptions(p,ambush).find(x=>x.from===from&&x.to===to&&(!toRow||x.toRow===toRow));if(!p||!opt)return false;
+ const b=p.b,pool=b===board?hand:enemyHand;
+ if(ambush){ambushes.set(b,{unit:stateAt(b,'attack',from),cell:physicalCell(b,'attack',from),retreated:false,expires:round+1,trigger:null,spent:false})}
+ if(!moveToPhysical(b,'attack',from,opt.dest,true)){if(ambush)ambushes.delete(b);return false}
+ if(ambush)spend(b,cards.ambush.cost);else discard++;
+ pool.splice(pool.indexOf(ambush?'ambush':'potion'),1);p.reacted=true;return true
 }
 function resolveStrike(){
  const p=pendingStrike;if(!p)return null;pendingStrike=null;
@@ -560,7 +569,7 @@ function resolveStrike(){
   if(attacker==='arcanetower'){source.reload=2;if(br==='retreat'&&domeState.get(b)>0){domeState.delete(b);return {damage,reflection,splash,hits,intercepted,blocked:true}}}
   const power=Math.max(1,Math.floor(atk*areaProfiles[attacker][1]));
   for(const j of p.cells){if(!b[br][j])continue;let raw=baseHit(attacker,power,b,br,j);if(attacker==='arcanetower'&&stateAt(b,br,j).fortified)raw=Math.ceil(raw/2);const hit=defendHit(b,br,j,raw);hurt(b,br,j,hit.damage,attacker==='ice');damage+=hit.damage;reflection+=hit.reflection;hits++}
-  if(hits&&['flamesword','venomclaw','frostspear'].includes(weapon)&&source.positive?.key===weapon&&--source.positive.left===0)release(source,'positive');
+  if(hits&&attacker==='solardragon')heal(a,ar,ai,6);if(hits&&['flamesword','venomclaw','frostspear'].includes(weapon)&&source.positive?.key===weapon&&--source.positive.left===0)release(source,'positive');
   if(reflection&&a[ar][ai])hurt(a,ar,ai,reflection);
   return {damage,reflection,splash:0,hits,intercepted,missed:!hits}
  }
@@ -607,11 +616,11 @@ function showStrikeResult(result){strikeMode=false;strikeSource=null;chosenAttac
 function renderCombatPanel(){
  const panel=$('combat-panel');panel.replaceChildren();
  const add=(label,fn)=>{const el=document.createElement('button');el.className='reset';el.textContent=label;el.onclick=fn;panel.append(el)};
- if(pendingStrike){const p=pendingStrike;panel.append(cards[p.attacker].name+' · '+modeLabels[p.mode]+' · '+p.cells.length+' selected cell(s). Defender may react once.');for(const opt of escapeOptions(p))add('Escape '+cards[p.b.attack[opt.from]].name+' → '+(opt.toRow==='support'?'middle':'home front')+' '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow)){render();hint(p.mode==='tracking'?'Territory lost. Tracking follows the escaped unit.':'Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of defenseOptions(p))add(cards[opt.k].name+' → '+cards[p.b[p.br][opt.i]].name,()=>{if(reactDefense(opt.k,opt.i)){render();hint('Defensive reaction used. Round choice unchanged.')}});add('Resolve attack',()=>{const result=resolveStrike();if(result)showStrikeResult(result)});return}
+ if(pendingStrike){const p=pendingStrike;panel.append(cards[p.attacker].name+' · '+modeLabels[p.mode]+' · '+p.cells.length+' selected cell(s). Defender may react once.');for(const opt of escapeOptions(p))add('Escape '+cards[p.b.attack[opt.from]].name+' → '+(opt.toRow==='support'?'middle':'home front')+' '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow)){render();hint(p.mode==='tracking'?'Territory lost. Tracking follows the escaped unit.':'Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of escapeOptions(p,true))add('Private retreat option → middle '+(opt.to+1),()=>{if(reactEscape(opt.from,opt.to,opt.toRow,true)){render();hint('Territory lost. Fixed attack cells stay unchanged.')}});for(const opt of defenseOptions(p))add(cards[opt.k].name+' → '+cards[p.b[p.br][opt.i]].name,()=>{if(reactDefense(opt.k,opt.i)){render();hint('Defensive reaction used. Round choice unchanged.')}});add('Resolve attack',()=>{const result=resolveStrike();if(result)showStrikeResult(result)});return}
  if(!strikeMode||!strikeSource)return;
  const t=strikeSource,k=t.b[t.row]?.[t.i];if(!k)return;
- panel.append(cards[k].name+' — choose one action:');
- for(const m of attackModes(k).filter(m=>modeAllowed(t.b,m==='defense'?'support':'attack'))){const text=m==='area'?'Area · '+areaProfiles[k][0]+' cells · '+Math.round(areaProfiles[k][1]*100)+'% ATK':m==='point'&&k==='fire'?'Point · 135% ATK':modeLabels[m];add((chosenAttackMode===m?'✓ ':'')+text,()=>{if(m==='defense'){if(braceUnit(t.b,t.row,t.i)){strikeSource=null;strikeMode=false;chosenAttackMode=null;render();hint('Defensive stance: next hit reduced by 50% through the following round.')}else hint('Defense unavailable in an Attack round.');return}if(!canStrikeFrom(t.b,t.row,t.i)){hint('Attack unavailable.');return}chosenAttackMode=m;render();hint('Choose an opposing target cell.')})}
+ panel.append(cards[k].name+' — choose one action:'+(t.row==='support'&&!siegeKeys.includes(k)&&!middleRanged(k)?' Middle attack at 75% power.':''));
+ for(const m of [...attackModes(k),...(activeAmbush(t.b,t.row,t.i)&&sideEnergy(t.b)>=2?['ambush']:[])].filter(m=>modeAllowed(t.b,m==='defense'?'support':'attack'))){const text=m==='area'?'Area · '+areaProfiles[k][0]+' cells · '+Math.round(areaProfiles[k][1]*100)+'% ATK':m==='point'&&k==='fire'?'Point · 135% ATK':modeLabels[m];add((chosenAttackMode===m?'✓ ':'')+text,()=>{if(m==='defense'){if(braceUnit(t.b,t.row,t.i)){strikeSource=null;strikeMode=false;chosenAttackMode=null;render();hint('Defensive stance: next hit reduced by 50% through the following round.')}else hint('Defense unavailable in an Attack round.');return}if(!canStrikeFrom(t.b,t.row,t.i)){hint('Attack unavailable.');return}chosenAttackMode=m;render();hint('Choose an opposing target cell.')})}
 }
 function selectStrike(b,row,i){
  if(combatLocked())return;
@@ -650,6 +659,7 @@ function playTactic(a,k,target=null,other=null){
  if(!tacticReady(a,k))return false;const o=a===board?enemy:board;
  const valid=(t,b)=>t&&t.b===b&&rows.includes(t.row)&&Number.isInteger(t.i)&&!!b[t.row]?.[t.i];
  switch(k){
+ case 'ambush':if(!valid(target,a)||!armAmbush(a,target))return false;break;
  case 'warcry':{
   if(!valid(target,a)||target.row!=='attack')return false;
   const ids=[target.i,...adjacent(a,'attack',target.i)].filter(i=>{const s=stateAt(a,'attack',i);return !s.acted&&!s.rally});
@@ -675,21 +685,21 @@ function playTactic(a,k,target=null,other=null){
  }
  default:return false;
  }
- commitMode(a,cardMode(k));spend(a,tacticCost(k));const pool=tacticPool(a);pool.splice(pool.indexOf(k),1);discard++;return true
+ commitMode(a,cardMode(k));spend(a,tacticCost(k));const pool=tacticPool(a);pool.splice(pool.indexOf(k),1);if(k!=='ambush')discard++;return true
 }
 function finishTactic(k){tacticSource=null;selectedCard=null;selected=null;render();hint(cards[k].name+' used.')}
 function tacticClick(b,row,i){
  const k=selectedCard,t={b,row,i};
  if(k==='scout'){hint('Choose an opposing trap slot.');return}
  if(k==='fieldrotation'&&!tacticSource){if(b!==board||!b[row][i]||!['attack','support'].includes(row)||stateAt(b,row,i).acted||movementBlocked(stateAt(b,row,i))){hint('Choose a ready friendly front or middle unit.');return}tacticSource=t;hint('Choose a ready friendly unit in the other row.');return}
- if(playTactic(board,k,k==='fieldrotation'?tacticSource:t,k==='fieldrotation'?t:null))finishTactic(k);else hint('Tactic unavailable: check target, energy, and card supply.')
+ if(playTactic(board,k,k==='fieldrotation'?tacticSource:t,k==='fieldrotation'?t:null)){if(k==='ambush'){selectedCard=null;selected=null;render();hint('Private tactic prepared.')}else finishTactic(k);}else hint('Tactic unavailable: check target, energy, and card supply.')
 }
 function inspectUnit(b,row,i){const k=b[row][i];if(!k)return;inspect(k);const s=stateAt(b,row,i);$('detail').append(' Current HP '+hpAt(b,row,i)+' · ATK '+effectiveAttack(b,row,i)+' · DEF '+effectiveDefense(b,row,i)+'. '+['positive','negative'].filter(slot=>s[slot]).map(slot=>cards[s[slot].key].name+' ('+s[slot].left+' remaining)').join(' · '))}
 function pointsFor(b){if(!progress.has(b))progress.set(b,Object.fromEntries(rows.map(row=>[row,Array(b[row].length).fill(0)])));return progress.get(b)}
 function gain(b,row,i,n){const key=b[row][i];if(!immature(key)||stateAt(b,row,i).witch)return false;const pts=pointsFor(b)[row];pts[i]+=n;while(pts[i]>=2&&stageOf[b[row][i]]<2){pts[i]-=2;b[row][i]=advanceCreature(b[row][i])}if(stageOf[b[row][i]]===2)pts[i]=0;return true}
 function advanceRound(){
  if(combatLocked())return;
- if(previewWinner){hint('Preview ended. Reset to start again.');return}round++;
+ if(previewWinner){hint('Preview ended. Reset to start again.');return}round++;for(const b of [board,enemy])pruneAmbush(b);
  // Evaluate natural gains together so a stolen point is not applied twice.
  const all=[...positions(board),...positions(enemy)], grants=[];
  const natural=[board,enemy].flatMap(b=>positions(b).filter(t=>naturalEligible(b,t.row,t.i)).sort((a,z)=>a.s.lastNatural-z.s.lastNatural).slice(0,2));
@@ -711,10 +721,32 @@ const formations=[];for(let a=1;a<=7;a++)for(let m=1;m<=8-a;m++)formations.push(
 function validFormation(a){return Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=7)&&a.reduce((x,y)=>x+y,0)===9}
 function empty(a){if(!validFormation(a))throw Error('Invalid formation');return Object.fromEntries(rows.map((row,i)=>[row,Array(a[i]).fill(null)]))}
 function makeBoard(a,hero='dragon'){const b=empty(a);b.attack[Math.floor(b.attack.length/2)]='swordsman';b.retreat[0]=starter(hero);return b}
-function reset(n=formation,e=enemyFormation){roundChoices=new WeakMap();pendingStrike=null;chosenAttackMode=null;if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';startDecks(oh,eh);fusionSource=null;domeState=new WeakMap();fields={};fieldUsed=new WeakMap();tacticSource=null;energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);initTerritories();traps=[null,null];enemyTraps=[null,null];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Equal 9-energy starting budget. Additional heroes cost +2/+3. Middle guardians can hold the line if the front is empty.');inspect(null);return true}
+function reset(n=formation,e=enemyFormation){ambushes=new WeakMap();roundChoices=new WeakMap();pendingStrike=null;chosenAttackMode=null;if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';startDecks(oh,eh);fusionSource=null;domeState=new WeakMap();fields={};fieldUsed=new WeakMap();tacticSource=null;energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);initTerritories();traps=[null,null];enemyTraps=[null,null];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Equal 9-energy starting budget. Additional heroes cost +2/+3. Middle guardians can hold the line if the front is empty.');inspect(null);return true}
 function previewFormation(side){const a=$ (side+'-formation').value.split('-').map(Number),root=$(side+'-formation-preview');root.replaceChildren();if(!validFormation(a))return;for(const [i,n] of a.entries()){const line=document.createElement('div');line.className='formation-mini mini-'+i;for(let j=0;j<n;j++){const cell=document.createElement('span');line.append(cell)}root.append(line)}}
 function initFormationControls(){for(const side of ['own','enemy']){const hs=$(side+'-hero');for(const k of fighters){const o=document.createElement('option');o.value=k;o.textContent=cards[starter(k)].name+' · '+cards[starter(k)].cost+' energy';hs.append(o)}hs.value='dragon';const el=$(side+'-formation');for(const a of formations){const key=a.join('-'),o=document.createElement('option');o.value=key;o.textContent=key+(formationNames[key]?' · '+formationNames[key]:'');el.append(o)}el.onchange=()=>previewFormation(side)}$('apply-formation').onclick=()=>reset($('own-formation').value.split('-').map(Number),$('enemy-formation').value.split('-').map(Number))}
-let territories=new WeakMap();
+let territories=new WeakMap(),ambushes=new WeakMap();
+function ambushFor(b){return ambushes.get(b)}
+function pruneAmbush(b){const a=ambushFor(b);if(a&&(!aliveState(b,a.unit)||round>a.expires)){ambushes.delete(b);if(!a.spent)discard++;return null}return a}
+function armAmbush(b,t){
+ if(!t||t.b!==b||t.row!=='attack'||!b.attack[t.i]||siegeKeys.includes(b.attack[t.i])||fusionForms.includes(b.attack[t.i])||stateAt(b,'attack',t.i).acted||movementBlocked(stateAt(b,'attack',t.i))||pruneAmbush(b))return false;
+ const c=physicalCell(b,'attack',t.i);if(c.origin!==b)return false;
+ ambushes.set(b,{unit:stateAt(b,'attack',t.i),cell:c,retreated:false,expires:round+1,trigger:null,spent:false});return true
+}
+function activeAmbush(b,row,i,target=null){
+ const a=pruneAmbush(b);if(!a||!a.retreated||a.spent||!a.trigger||round!==a.trigger.round+1||stateAt(b,row,i)!==a.unit||row!=='support')return null;
+ const o=opponentOf(b),t=aliveState(o,a.trigger.unit);
+ if(!t||!sameCell(physicalCell(o,t.row,t.i),a.cell))return null;
+ return !target||target.b===o&&target.row===t.row&&target.i===t.i?a:null
+}
+function noteAmbushRetreat(b,m){
+ const a=pruneAmbush(b);if(!a||a.unit!==m.s||a.retreated||!sameCell(a.cell,m.src)||m.dest.origin!==b||m.dest.row!=='support')return;
+ a.retreated=true;a.expires=round+1;territories.get(m.src.origin)[m.src.i]=opponentOf(b)
+}
+function noteAmbushEntry(b,dest,s){
+ const owner=dest.origin;if(owner===b)return;const a=pruneAmbush(owner);
+ if(a&&a.retreated&&!a.trigger&&sameCell(a.cell,dest)){a.trigger={unit:s,round};a.expires=round+1}
+}
+
 function opponentOf(b){return b===board?enemy:board}
 function frontSize(b){return b===board?formation[0]:enemyFormation[0]}
 function initTerritories(){
@@ -765,10 +797,12 @@ function moveToPhysical(b,fromRow,from,dest,reaction=false){
  b[fromRow][from]=null;stateRows(b)[fromRow][from]=freshState();pointsFor(b)[fromRow][from]=0;
  b[t.row][t.i]=m.k;stateRows(b)[t.row][t.i]=m.s;pointsFor(b)[t.row][t.i]=gp;m.s.acted=true;
  if(m.actualReaction)territories.get(m.src.origin)[m.src.i]=opponentOf(b);
+ noteAmbushRetreat(b,m);noteAmbushEntry(b,dest,m.s);
+ if(dest.origin!==b&&dest.row==='attack'){const slot=dest.i<physicalSize(dest.origin,'attack')/2?0:1;enterTrap(b,t.row,t.i,dest.origin,slot,true)}
  return true
 }
 function moveUnit(b,fromRow,from,toRow,to,reaction=false){const dest=physicalCell(b,toRow,to);return !!dest&&moveToPhysical(b,fromRow,from,dest,reaction)}
-function art(c){const fk2=[...fusionForms,...fusionCards,...fusionCounters].find(k=>cards[k]===c);if(fk2){return '<span class="fusion-symbol" style="--fusion-color:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="40" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><circle cx="60" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><path d="M50 12 70 50 50 88 30 50Z" fill="var(--fusion-color)" stroke="#ffe2a0" stroke-width="2"/></svg><small>'+c.name+'</small></span>'}const ekc=evolutionCardKeys.find(k=>cards[k]===c);if(ekc){const i=evolutionCardKeys.indexOf(ekc);return '<span class="evo-relic" style="--relic:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-dasharray="2 5"/><path d="M50 10 77 50 50 90 23 50Z" fill="var(--relic)" stroke="#e9c47b" stroke-width="2"/><path d="M50 10V90M23 50H77" stroke="#f3dfaa" opacity=".55"/><text x="50" y="56" text-anchor="middle" fill="#fff1cd" font-size="14">'+(i+1)+'</text></svg><small>'+cards[evolutionTarget[ekc]].name+'</small></span>'}if(c===cards.thunderdragon)return '<span class="thunder-hero-art"></span><span class="thunder-hero-placeholder">Thunder Dragon</span>';const ev=evolutionKeys.find(k=>cards[k]===c);if(ev){const q=evolutionArt[ev];return '<span class="evolution-art sheet-'+q.sheet+'" style="--ex:'+q.x+'%;--ey:'+q.y+'%" aria-hidden="true"></span><span class="evolution-art-placeholder">'+c.name+'</span>'}const skey=siegeCollection.find(k=>cards[k]===c);if(skey){const q=siegeArt[skey];return '<span class="siege-art" style="--zx:'+q.x+'%;--zy:'+q.y+'%" aria-hidden="true"></span><span class="siege-art-placeholder">'+c.name+'</span>'}const fk=fieldKeys.find(k=>cards[k]===c);if(fk){const q=fieldArt[fk];return '<span class="field-art" style="--fx:'+q.x+'%;--fy:'+q.y+'%" aria-hidden="true"></span><span class="field-art-placeholder">'+c.name+'</span>'}const ek=extraKeys.find(k=>cards[k]===c);if(ek){const q=extraArt[ek];return '<span class="tactics-art" style="--qx:'+q.x+'%;--qy:'+q.y+'%" aria-hidden="true"></span><span class="tactics-art-placeholder">'+c.name+'</span>'}const wk=warriorKeys.find(k=>cards[k]===c);if(wk){const q=warriorArt[wk];return '<span class="warrior-art" style="--wx:'+q.x+'%;--wy:'+q.y+'%" aria-hidden="true"></span><span class="warrior-art-placeholder">'+c.name+'</span>'}const tk=trapKeys.find(k=>cards[k]===c);if(tk){const q=trapArt[tk];return '<span class="trap-art" style="--tx:'+q.x+'%;--ty:'+q.y+'%" aria-hidden="true"></span><span class="trap-art-placeholder">'+c.name+'</span>'}const ok=offensiveKeys.find(k=>cards[k]===c);if(ok){const q=offensiveArt[ok];return '<span class="offensive-art" style="--ox:'+q.x+'%;--oy:'+q.y+'%" aria-hidden="true"></span><span class="offensive-art-placeholder">'+c.name+'</span>'}const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
+function art(c){if(c===cards.ambush)return '<span class="fusion-symbol" style="--fusion-color:#68714c" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M20 70 L50 20 80 70Z" fill="#68714c" stroke="#d7b76b" stroke-width="3"/><path d="M38 52L50 40 62 52M50 40V82" fill="none" stroke="#f1d59a" stroke-width="3"/></svg><small>Feigned Retreat</small></span>';const fk2=[...fusionForms,...fusionCards,...fusionCounters].find(k=>cards[k]===c);if(fk2){return '<span class="fusion-symbol" style="--fusion-color:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="40" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><circle cx="60" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><path d="M50 12 70 50 50 88 30 50Z" fill="var(--fusion-color)" stroke="#ffe2a0" stroke-width="2"/></svg><small>'+c.name+'</small></span>'}const ekc=evolutionCardKeys.find(k=>cards[k]===c);if(ekc){const i=evolutionCardKeys.indexOf(ekc);return '<span class="evo-relic" style="--relic:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-dasharray="2 5"/><path d="M50 10 77 50 50 90 23 50Z" fill="var(--relic)" stroke="#e9c47b" stroke-width="2"/><path d="M50 10V90M23 50H77" stroke="#f3dfaa" opacity=".55"/><text x="50" y="56" text-anchor="middle" fill="#fff1cd" font-size="14">'+(i+1)+'</text></svg><small>'+cards[evolutionTarget[ekc]].name+'</small></span>'}if(c===cards.thunderdragon)return '<span class="thunder-hero-art"></span><span class="thunder-hero-placeholder">Thunder Dragon</span>';const ev=evolutionKeys.find(k=>cards[k]===c);if(ev){const q=evolutionArt[ev];return '<span class="evolution-art sheet-'+q.sheet+'" style="--ex:'+q.x+'%;--ey:'+q.y+'%" aria-hidden="true"></span><span class="evolution-art-placeholder">'+c.name+'</span>'}const skey=siegeCollection.find(k=>cards[k]===c);if(skey){const q=siegeArt[skey];return '<span class="siege-art" style="--zx:'+q.x+'%;--zy:'+q.y+'%" aria-hidden="true"></span><span class="siege-art-placeholder">'+c.name+'</span>'}const fk=fieldKeys.find(k=>cards[k]===c);if(fk){const q=fieldArt[fk];return '<span class="field-art" style="--fx:'+q.x+'%;--fy:'+q.y+'%" aria-hidden="true"></span><span class="field-art-placeholder">'+c.name+'</span>'}const ek=extraKeys.find(k=>cards[k]===c);if(ek){const q=extraArt[ek];return '<span class="tactics-art" style="--qx:'+q.x+'%;--qy:'+q.y+'%" aria-hidden="true"></span><span class="tactics-art-placeholder">'+c.name+'</span>'}const wk=warriorKeys.find(k=>cards[k]===c);if(wk){const q=warriorArt[wk];return '<span class="warrior-art" style="--wx:'+q.x+'%;--wy:'+q.y+'%" aria-hidden="true"></span><span class="warrior-art-placeholder">'+c.name+'</span>'}const tk=trapKeys.find(k=>cards[k]===c);if(tk){const q=trapArt[tk];return '<span class="trap-art" style="--tx:'+q.x+'%;--ty:'+q.y+'%" aria-hidden="true"></span><span class="trap-art-placeholder">'+c.name+'</span>'}const ok=offensiveKeys.find(k=>cards[k]===c);if(ok){const q=offensiveArt[ok];return '<span class="offensive-art" style="--ox:'+q.x+'%;--oy:'+q.y+'%" aria-hidden="true"></span><span class="offensive-art-placeholder">'+c.name+'</span>'}const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
 function unit(key,gp=0,s=freshState(),fieldBonus=0){const c=cards[key];return '<div class="unit growth-'+(stageOf[key]??'none')+'" style="--glow:'+c.glow+'">'+art(c)+(stageName(key)?'<span class="growth-badge">'+stageName(key)+(stageOf[key]<2?' '+gp+'/2':'')+'</span>':'')+(s.guard||s.witch||s.plague||s.weak||s.parasite||s.poison||s.frost||s.root||s.caged||s.acted||s.rally||s.exposed||s.reload||s.sabotaged||s.fortified||s.fusionsealed||s.unstable||s.braced?'<span class="effect-badge">'+[s.guard?'Guard':'',s.witch?'Hex':'',s.plague?'Plague':'',s.weak?'ATK↓':'',s.parasite?'Parasite':'',s.poison?'Poison':'',s.frost?'Frozen':'',s.root?'Rooted':'',s.caged?'Caged':'',s.acted?'Acted':'',s.rally?'Rally':'',s.exposed?'Exposed':'',s.reload?'Reload':'',s.sabotaged?'Disabled':'',s.fortified?'Fortified':'',s.fusionsealed?'Fusion sealed':'',s.unstable?'Unstable':'',s.braced?'Defending':''].filter(Boolean).join(' · ')+'</span>':'')+'<span class="attachments">'+['positive','negative'].filter(slot=>s[slot]).map(slot=>'<span class="equip '+slot+'" title="'+cards[s[slot].key].name+'">'+art(cards[s[slot].key])+'<span>'+s[slot].left+'</span></span>').join('')+'</span><span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+Math.max(0,c.hp-s.damage)+'</b><span>⚔ '+Math.max(1,attackValue(c,s)+fieldBonus)+'</span></div>':'')+'</div>'}
 function label(t){const e=document.createElement('div');e.className='row-label';e.textContent=t;return e}
 function makeSlot(side,row,i,key){const origin=side==='own'?board:enemy,c={origin,row,i},t=logicalCell(c),b=t.b;key=b[row][t.i];const el=document.createElement('button');el.className='slot '+row+(key?'':' empty');el.style.gridColumn='auto';el.setAttribute('aria-label',(side==='own'?'Your ':'Opponent ')+row+' '+(i+1)+(key?', '+cards[key].name:', empty'));if(key)el.innerHTML=unit(key,pointsFor(b)[row][t.i],stateAt(b,row,t.i),fieldAttack(b,row,key));if(b!==origin){el.classList.add(b===board?'claimed-own':'claimed-enemy');const flag=document.createElement('span');flag.className='territory-flag';flag.textContent=b===board?'⚑ YOUR LAND':'⚑ ENEMY LAND';el.append(flag);el.setAttribute('aria-label',(b===board?'Your':'Enemy')+' captured front cell '+(i+1)+(key?', '+cards[key].name:', empty'))}
@@ -779,14 +813,14 @@ el.onclick=()=>physicalSlotClick(c);return el}
 function trapSlots(b){return b===board?traps:enemyTraps}
 function placeTrap(k,i,b=board){const pool=b===board?hand:enemyTrapHand,slots=trapSlots(b);if(!modeAllowed(b,'support')||!trapKeys.includes(k)||!pool.includes(k)||sideEnergy(b)<cards[k].cost||![0,1].includes(i))return false;if(slots[i]){hint('This trap slot is occupied.');return false}commitMode(b,'support');spend(b,cards[k].cost);slots[i]=k;pool.splice(pool.indexOf(k),1);revealedSlots(b).delete(i);selectedCard=null;selected=null;render();hint('Hidden trap placed.');return true}
 function movementBlocked(s){return s.root||s.frost||s.caged||s.positive?.key==='stoneskin'||s.negative?.key==='chain'}
-function enterTrap(entrant,row,i,owner,slot){
- if(!modeAllowed(entrant,'attack'))return 'Trap entry test unavailable in a Support round.';
+function enterTrap(entrant,row,i,owner,slot,automatic=false){
+ if(!automatic&&!modeAllowed(entrant,'attack'))return 'Trap entry test unavailable in a Support round.';
  if(entrant===owner||!entrant[row][i]||row!=='attack'||!Number.isInteger(slot)||slot<0||slot>1)return 'Invalid test entry.';
  const s=stateAt(entrant,row,i),key=trapSlots(owner)[slot];
  if(movementBlocked(s))return 'Movement is blocked; trap remains hidden.';
  if(!key)return 'No trap in this slot.';
  if(familyOf[entrant[row][i]]==='eagle'&&['trap','swamp'].includes(key))return 'Eagle bypasses the ground trap; it remains hidden.';
- commitMode(entrant,'attack');trapSlots(owner)[slot]=null;revealedSlots(owner).delete(slot);discard++;
+ if(!automatic)commitMode(entrant,'attack');trapSlots(owner)[slot]=null;revealedSlots(owner).delete(slot);discard++;
  switch(key){
  case 'trap':hurt(entrant,row,i,15);break;
  case 'swamp':s.root=Math.max(s.root,1);break;
