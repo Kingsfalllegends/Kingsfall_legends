@@ -71,6 +71,7 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 .trap-ready .trap-art-placeholder{display:none}.slot.trap.armed{border-color:#d6b56f;box-shadow:0 0 7px #c79f5950}.slot.trap .trap-art{width:100%;height:100%;aspect-ratio:auto}.slot.trap .trap-art-placeholder{min-height:0;font-size:7px}.collection-grid .card:has(.trap-art){aspect-ratio:auto;border:1px solid #c5a15e}.growth-controls{flex-wrap:wrap}
 .formation-panel{margin:10px 0;padding:9px;border:1px solid #857649;border-radius:9px;background:#17271f;color:#e3c18a;font:11px system-ui;display:grid;gap:8px}.formation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.formation-options label{display:grid;gap:4px}.formation-options select{width:100%;min-width:0;color:#f5e1ac;background:#263427;border:1px solid #857649;border-radius:5px;padding:7px 3px;font:12px system-ui}.formation-preview{display:grid;gap:3px}.formation-mini{display:flex;justify-content:center;gap:3px}.formation-mini span{width:11px;height:13px;border:1px solid #ad8b51;border-radius:2px;background:#6c4a35}.formation-mini.mini-1 span{background:#35614d}.formation-mini.mini-2 span{background:#7c662c}.formation-panel small{color:#c6cbb5}.side{display:flex;flex-direction:column;gap:5px}.side .row-label{width:100%;letter-spacing:.1em}.battle-row{display:flex;justify-content:center;gap:3px;width:100%;align-items:center}.battle-row .slot{flex:1 1 0;max-width:92px;min-width:0;aspect-ratio:.86}.battle-row .slot.trap{flex:0 1 26px;max-width:32px;aspect-ratio:.65}.battle-row .slot.retreat{aspect-ratio:.86;border-style:solid;border-color:#a68e4e}.battle-row .retreat .unit{flex-direction:column;align-items:stretch}.battle-row .retreat .unit .numbers{display:flex}.battle-row .retreat .unit .fighter-art{position:absolute;inset:0;width:100%;height:100%}.battle-row .retreat .growth-badge{display:block}.battle-row .unit-name{font-size:clamp(7px,1.9vw,11px)}.battle-row .numbers{font-size:clamp(6px,1.7vw,10px)}.lineup{flex-wrap:wrap}.lineup button{flex:1 1 28%}
 .warrior-art{display:none}.warrior-art-placeholder{display:grid;place-items:center;min-height:44px;font:10px system-ui;color:#e0c895;text-align:center}.warrior-ready .warrior-art{display:block;width:100%;aspect-ratio:1;border-radius:5px;background-image:var(--warrior-atlas);background-size:500% 200%;background-position:var(--wx) var(--wy);background-repeat:no-repeat;flex-shrink:0}.warrior-ready .warrior-art-placeholder{display:none}.warrior-ready .unit .warrior-art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}.collection-grid .card:has(.warrior-art){aspect-ratio:auto;border:1px solid #c5a15e}#battle-status{color:#f3d9a0;font-weight:bold}.unit .unit-name,.unit .numbers{position:relative;z-index:2}
+.tactics-art{display:none}.tactics-art-placeholder{display:grid;place-items:center;min-height:44px;font:10px system-ui;color:#e0c895;text-align:center}.tactics-ready .tactics-art{display:block;width:100%;aspect-ratio:1;border-radius:5px;background-image:var(--tactics-atlas);background-size:400% 200%;background-position:var(--qx) var(--qy);background-repeat:no-repeat;flex-shrink:0}.tactics-ready .tactics-art-placeholder{display:none}.tactics-ready .unit .tactics-art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}.collection-grid .card:has(.tactics-art){aspect-ratio:auto;border:1px solid #c5a15e}
 </style>
 </head>
 <body>
@@ -105,8 +106,8 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 <section class="formation-panel" aria-label="Select formations"><strong>FORMATION · 9 slots per side</strong><div class="formation-options"><label>Your formation<select id="own-formation"></select></label><label>Opponent (test)<select id="enemy-formation"></select></label></div><div class="formation-options"><label>Your starting hero<select id="own-hero"></select></label><label>Opponent hero (test)<select id="enemy-hero"></select></label></div><div class="formation-options"><div id="own-formation-preview" class="formation-preview"></div><div id="enemy-formation-preview" class="formation-preview"></div></div><small>Front · Middle · Rear. Apply starts a new local preview.</small><button class="reset" id="apply-formation">Apply formations / New preview</button></section>
 <div class="hand-label"><span>PREVIEW HAND</span><span>DISCARD <b id="discard-count">0</b></span></div><div id="hand" class="hand"></div>
 <div class="detail" id="detail" aria-live="polite"><b>Ancient Wilds</b> — Choose a card to inspect its abilities, or select a fighter to preview retreat.</div>
-<div class="growth-controls"><button class="reset" id="grow">Advance round</button><button class="reset" id="strike">Test strike</button><button class="reset" id="test-trap">Test trap</button><span>Opp. energy <b id="enemy-energy">4</b></span><span id="battle-status" aria-live="polite"></span><span>Round <b id="round-count">0</b> · 2 GP per stage</span></div><div class="bottom"><div class="hint" id="hint" aria-live="polite">Formation and card layout demo.</div><button class="reset" id="reset">Reset</button><button class="end" disabled title="Combat rules are not implemented">End Turn</button></div>
-<details class="collection" open><summary>Card Collection · 65 forms and cards</summary><p class="note">Browse each growth stage. Heroes start in the rear as babies and can deploy to a free frontline slot at any age. The rear is protected from direct strikes. Cards and traps may still affect eligible targets.</p><div class="stage-tabs" id="stage-tabs" aria-label="Collection stage"></div><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
+<div class="growth-controls"><button class="reset" id="grow">Advance round</button><button class="reset" id="strike">Test strike</button><button class="reset" id="test-trap">Test trap</button><span>Opp. energy <b id="enemy-energy">4</b></span><span id="battle-status" aria-live="polite"></span><span>Round <b id="round-count">0</b> · 2 GP/stage · rear growth every 2 rounds · max 2 natural GP/side</span></div><div class="bottom"><div class="hint" id="hint" aria-live="polite">Formation and card layout demo.</div><button class="reset" id="reset">Reset</button><button class="end" disabled title="Combat rules are not implemented">End Turn</button></div>
+<details class="collection" open><summary>Card Collection · 73 forms and cards</summary><p class="note">Browse each growth stage. Heroes start in the rear as babies and can deploy to a free frontline slot at any age. The rear is protected from direct strikes. Cards and traps may still affect eligible targets.</p><div class="stage-tabs" id="stage-tabs" aria-label="Collection stage"></div><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
 </div></div>
 <script>
 'use strict';
@@ -155,6 +156,14 @@ const cards={
  assassin:{"name":"Shadow Assassin","cost":3,"hp":38,"atk":29,"def":4,"kind":"Warrior","desc":"Can strike enemy middle through front and bypass Guardian interception. Cannot target rear.","glow":"#42364f","art":"owl"},
  shieldbearer:{"name":"Shieldbearer","cost":2,"hp":65,"atk":10,"def":14,"kind":"Guardian","desc":"Reduces one hit on an adjacent ally in the same row by 25% per round. Does not stack.","glow":"#776c4c","art":"owl"},
  spellbreaker:{"name":"Spellbreaker","cost":3,"hp":48,"atk":19,"def":6,"kind":"Warrior","desc":"After a damaging primary hit, removes the surviving target's positive attachment.","glow":"#5d7891","art":"owl"},
+ crossbow:{"name":"Crossbowman","kind":"Warrior","cost":3,"hp":45,"atk":25,"def":5,"desc":"Ranged unit; may strike from the middle and ignores 5 defense. Cannot bypass frontline screening.","glow":"#7e6648","art":"owl"},
+ runesmith:{"name":"Runesmith","kind":"Warrior","cost":2,"hp":42,"atk":16,"def":9,"desc":"Ranged unit; successful hit reduces target defense by 4 until round end. Does not stack.","glow":"#527b87","art":"owl"},
+ warcry:{"name":"War Cry","kind":"Tactic","cost":2,"short":"+6 ATK · up to 3","desc":"Target friendly frontline unit and adjacent ready allies gain +6 attack on their next strike this round.","glow":"#97623d"},
+ siegesigil:{"name":"Siege Sigil","kind":"Tactic","cost":3,"short":"10 DMG · up to 3","desc":"Deal 10 spell damage to targeted enemy frontline unit and adjacent units. Does not trigger attack attachments.","glow":"#966544"},
+ severenchantment:{"name":"Sever Enchantment","kind":"Tactic","cost":2,"short":"Remove equipment","desc":"Remove a positive attachment from an exposed enemy in front or middle, not protected rear.","glow":"#587b91"},
+ supplycut:{"name":"Supply Cut","kind":"Tactic","cost":2,"short":"−2 next income","desc":"Reduce the opponent's next round energy income by 2. Does not stack.","glow":"#7d5042"},
+ fieldrotation:{"name":"Field Rotation","kind":"Tactic","cost":1,"short":"Swap front ↔ middle","desc":"Swap two friendly ready front and middle units. Both consume their action; neither can be movement-blocked.","glow":"#65794b"},
+ scout:{"name":"Scout's Insight","kind":"Tactic","cost":1,"short":"Reveal trap","desc":"Reveal an opposing hidden trap. Discard it immediately if it is a False Trap.","glow":"#777050"},
  potion:{name:'Swift Escape',kind:'Support',cost:1,art:'potion',glow:'#386e58',desc:'Reaction card · Move a fighter from Attack into its matching empty Retreat slot.'},
  trap:{"name":"Thorn Trap","cost":2,"desc":"Deal 15 direct trap damage.","short":"15 DMG","glow":"#695a40","kind":"Trap","art":"thorn"},
  swamp:{"name":"Swamp Trap","cost":2,"desc":"Stop movement for one round.","short":"Root · 1 round","glow":"#536b3e","kind":"Trap","art":"thorn"},
@@ -197,14 +206,18 @@ const offensiveArt=Object.fromEntries(offensiveKeys.map((k,i)=>[k,{x:i%2*100,y:M
 const attachmentArt=Object.fromEntries(attachmentKeys.slice(0,6).map((k,i)=>[k,{x:i%3*50,y:Math.floor(i/3)*100}]));
 const trapKeys=["trap","swamp","cage","energythief","falsetrap","magicweb"];
 const trapArt=Object.fromEntries(trapKeys.map((k,i)=>[k,{x:i%3*50,y:Math.floor(i/3)*100}]));
-const warriorKeys=["knight","swordsman","archer","spearman","berserker","guardian","battlemage","assassin","shieldbearer","spellbreaker"];
-const warriorArt=Object.fromEntries(warriorKeys.map((k,i)=>[k,{x:i%5*25,y:Math.floor(i/5)*100}]));
+const extraKeys=["crossbow","runesmith","warcry","siegesigil","severenchantment","supplycut","fieldrotation","scout"],tacticKeys=extraKeys.slice(2);
+const warriorKeys=["knight","swordsman","archer","spearman","berserker","guardian","battlemage","assassin","shieldbearer","spellbreaker",...extraKeys.slice(0,2)];
+const rangedKeys=['archer','battlemage','crossbow','runesmith'];
+const extraArt=Object.fromEntries(extraKeys.map((k,i)=>[k,{x:i%4*100/3,y:Math.floor(i/4)*100}]));
+const warriorArt=Object.fromEntries(warriorKeys.slice(0,10).map((k,i)=>[k,{x:i%5*25,y:Math.floor(i/5)*100}]));
 const heroKeys=fighters.map(starter);
 const recruitKeys=[...warriorKeys,...heroKeys];
-const initialHand=['potion','fire','ice','milk','butcher','storm',...specialKeys,...attachmentKeys,...trapKeys,...recruitKeys];
-let hand=[],energy=0,discard=0,round=0,freeze=0,parasiteTarget=null,strikeMode=false,strikeSource=null,trapMode=false,trapSource=null,enemyEnergy=4,enemyTraps=[null,null],enemyRecruits=[],resolveOwn=3,resolveEnemy=3,previewWinner=null;
+const initialHand=['potion','fire','ice','milk','butcher','storm',...specialKeys,...attachmentKeys,...trapKeys,...recruitKeys,...tacticKeys];
+let hand=[],energy=0,discard=0,round=0,freeze=0,parasiteTarget=null,strikeMode=false,strikeSource=null,trapMode=false,trapSource=null,enemyEnergy=4,enemyTraps=[null,null],enemyRecruits=[],resolveOwn=3,resolveEnemy=3,previewWinner=null,enemyTactics=[],enemyTrapHand=[],tacticSource=null;
+const incomePenalty=new WeakMap(),trapReveals=new WeakMap();
 const progress=new WeakMap(),states=new WeakMap();
-const freshState=()=>({damage:0,guard:0,witch:0,plague:0,weak:0,poison:0,frost:0,root:0,caged:0,curse:0,parasite:null,positive:null,negative:null,acted:false,intercepted:false,aided:false});
+const freshState=()=>({damage:0,guard:0,witch:0,plague:0,weak:0,poison:0,frost:0,root:0,caged:0,curse:0,parasite:null,positive:null,negative:null,acted:false,intercepted:false,aided:false,rally:0,exposed:0,lastNatural:-1});
 const rows=['attack','support','retreat'];
 function stateRows(b){if(!states.has(b))states.set(b,Object.fromEntries(rows.map(row=>[row,Array.from({length:b[row].length},freshState)])));return states.get(b)}
 function stateAt(b,row,i){return stateRows(b)[row][i]}
@@ -215,7 +228,7 @@ function hpAt(b,row,i){const c=cards[b[row][i]];return c?.hp?Math.max(0,c.hp-sta
 function release(s,slot){if(s[slot]){s[slot]=null;discard++}}
 function hurt(b,row,i,amount){const s=stateAt(b,row,i);s.damage+=amount;if(hpAt(b,row,i)<=0){release(s,'positive');release(s,'negative');b[row][i]=null;pointsFor(b)[row][i]=0;stateRows(b)[row][i]=freshState()}}
 function heal(b,row,i,amount){const s=stateAt(b,row,i);s.damage=Math.max(0,s.damage-amount)}
-function naturalEligible(b,row,i){const s=stateAt(b,row,i);return immature(b[row][i])&&!s.witch&&!s.plague&&s.negative?.key!=='plagueseal'&&!freeze}
+function naturalEligible(b,row,i){const s=stateAt(b,row,i);return immature(b[row][i])&&!s.witch&&!s.plague&&s.negative?.key!=='plagueseal'&&!freeze&&(row!=='retreat'||round%2===0)}
 function pay(k){energy-=cards[k].cost;hand.splice(hand.indexOf(k),1);discard++;selectedCard=null;selected=null;parasiteTarget=null}
 function canPay(k){if(previewWinner){hint('Preview ended. Reset to start again.');return false}if(!hand.includes(k)||energy<cards[k].cost){hint(cards[k].name+' requires '+cards[k].cost+' energy and an unused card.');return false}return true}
 function done(k,b,row,i){pay(k);render();if(b&&b[row][i])inspect(b[row][i]);else inspect(k);hint(cards[k].name+' used.')}
@@ -237,7 +250,7 @@ function useGrowthCard(k,b,row,i){
  case 'goldapple': if(s.witch&&!s.damage){hint('Growth is blocked.');return}gain(b,row,i,2);heal(b,row,i,20);break;
  case 'alchemist': if(s.witch||s.weak){hint('Growth blocked or Alchemist already active.');return}gain(b,row,i,1);s.weak=1;break;
  case 'fairy': if(s.guard){hint('Protection is already active.');return}s.guard=2;break;
- case 'doctor': s.witch=s.plague=s.poison=s.frost=s.root=s.caged=s.curse=0;s.parasite=null;release(s,'negative');heal(b,row,i,20);gain(b,row,i,1);break;
+ case 'doctor': s.witch=s.plague=s.poison=s.frost=s.root=s.caged=s.curse=s.exposed=0;s.parasite=null;release(s,'negative');heal(b,row,i,20);gain(b,row,i,1);break;
  case 'witch': if(s.witch){hint('Growth is already blocked.');return}s.witch=1;break;
  case 'curseapple': if(!pointsFor(b)[row][i]){hint('No current GP to remove.');return}pointsFor(b)[row][i]--;break;
  case 'parasite': if(s.parasite){hint('A parasite is already attached.');return}parasiteTarget=s;hint('Now choose your friendly immature recipient.');return;
@@ -257,15 +270,15 @@ function equip(k,b,row,i){
  if(k==='plagueseal'&&immature(key))pointsFor(b)[row][i]=Math.max(0,pointsFor(b)[row][i]-1);
  energy-=c.cost;hand.splice(hand.indexOf(k),1);selectedCard=null;selected=null;parasiteTarget=null;render();inspectUnit(b,row,i);hint(c.name+' attached.')
 }
-function effectiveDefense(b,row,i){return cards[b[row][i]].def*(stateAt(b,row,i).positive?.key==='stoneskin'?2:1)}
-function attackValue(c,s){const k=s.positive?.key;return Math.round((c.atk+(k==='flamesword'?10:k==='frostspear'?5:0))*(k==='furyamulet'?1.25:1)*(s.weak?.75:1))}
+function effectiveDefense(b,row,i){const s=stateAt(b,row,i);return Math.max(0,cards[b[row][i]].def*(s.positive?.key==='stoneskin'?2:1)-(s.exposed?4:0))}
+function attackValue(c,s){const k=s.positive?.key;return Math.round((c.atk+(k==='flamesword'?10:k==='frostspear'?5:0)+(s.rally?6:0))*(k==='furyamulet'?1.25:1)*(s.weak?.75:1))}
 function effectiveAttack(b,row,i){return attackValue(cards[b[row][i]],stateAt(b,row,i))}
 function sideEnergy(b){return b===board?energy:enemyEnergy}
 function spend(b,n){if(sideEnergy(b)<n)return false;if(b===board)energy-=n;else enemyEnergy-=n;return true}
 function legalStrike(a,ar,ai,b,br,bi){
  const k=a[ar]?.[ai];
  if(previewWinner||a===b||!k||!b[br]?.[bi]||br==='retreat'||!['attack','support'].includes(ar)||stateAt(a,ar,ai).acted||sideEnergy(a)<1)return false;
- if(ar==='support'&&!['archer','battlemage'].includes(k))return false;
+ if(ar==='support'&&!rangedKeys.includes(k))return false;
  return br!=='support'||!b.attack.some(Boolean)||['archer','assassin'].includes(k)
 }
 function hitDamage(atk,def){return Math.max(Math.ceil(atk*.15),atk-def)}
@@ -279,7 +292,7 @@ function directStrike(a,ar,ai,b,br,bi){
   if(gi>=0){br='attack';bi=gi;stateAt(b,br,bi).intercepted=true;intercepted=true}
  }
  const s=stateAt(b,br,bi);let def=effectiveDefense(b,br,bi);
- if(attacker==='spearman'&&def>=15)def=Math.floor(def/2);
+ if(attacker==='spearman'&&def>=15)def=Math.floor(def/2);if(attacker==='crossbow')def=Math.max(0,def-5);
  let damage=hitDamage(atk,def),reflection=0,splash=0;
  const helper=adjacent(b,br,bi).find(j=>b[br][j]==='shieldbearer'&&!stateAt(b,br,j).aided);
  if(helper!==undefined&&damage>0){damage=Math.ceil(damage*.75);stateAt(b,br,helper).aided=true}
@@ -291,13 +304,14 @@ function directStrike(a,ar,ai,b,br,bi){
   if(--source.positive.left===0)release(source,'positive');
  }
  const nearby=attacker==='battlemage'?adjacent(b,br,bi):[];
- hurt(b,br,bi,damage);
+ hurt(b,br,bi,damage);source.rally=0;
+ if(damage>0&&attacker==='runesmith'&&b[br][bi])s.exposed=1;
  if(damage>0&&attacker==='spellbreaker'&&b[br][bi])release(s,'positive');
  for(const j of nearby){const n=hitDamage(Math.floor(atk/2),effectiveDefense(b,br,j));hurt(b,br,j,n);splash+=n}
  if(reflection)hurt(a,ar,ai,reflection);return {damage,reflection,splash,intercepted}
 }
 function selectStrike(b,row,i){
- if(!strikeSource){if(!b[row][i]||!(row==='attack'||(row==='support'&&['archer','battlemage'].includes(b[row][i])))||stateAt(b,row,i).acted||sideEnergy(b)<1){hint('Choose an available frontline fighter or middle ranged unit with 1 energy.');return}strikeSource={b,row,i};hint('Choose a legal opposing target.');return}
+ if(!strikeSource){if(!b[row][i]||!(row==='attack'||(row==='support'&&rangedKeys.includes(b[row][i])))||stateAt(b,row,i).acted||sideEnergy(b)<1){hint('Choose an available frontline fighter or middle ranged unit with 1 energy.');return}strikeSource={b,row,i};hint('Choose a legal opposing target.');return}
  if(b===strikeSource.b||!b[row][i]){hint('Choose an opposing creature.');return}
  const a=strikeSource,result=directStrike(a.b,a.row,a.i,b,row,i);
  if(!result){hint(row==='retreat'?'Protected rear cannot be hit by direct attacks.':'Target screened by frontline, or action unavailable.');return}
@@ -308,13 +322,58 @@ function recruit(b,row,i,k){
  const pool=b===board?hand:enemyRecruits;
  if(!pool.includes(k)||sideEnergy(b)<cards[k].cost)return false;
  if(heroKeys.includes(k)){if(row!=='retreat'||positions(b).some(t=>familyOf[t.key]===familyOf[k]||(familyOf[k]==='dragon'&&['fire','ice'].includes(t.key))))return false}
- else if(row==='retreat'||(row==='support'&&!['archer','battlemage','shieldbearer'].includes(k)))return false;
+ else if(!['attack','support'].includes(row))return false;
  spend(b,cards[k].cost);pool.splice(pool.indexOf(k),1);b[row][i]=k;pointsFor(b)[row][i]=0;stateRows(b)[row][i]=freshState();stateAt(b,row,i).acted=true;return true
 }
+function armyScore(b){return positions(b).reduce((sum,t)=>sum+cards[t.key].cost*hpAt(b,t.row,t.i)/cards[t.key].hp*(t.row==='retreat'?.35:1),0)}
 function updateResolve(){
  const own=board.attack.some(Boolean),opp=enemy.attack.some(Boolean);
  if(!own&&opp)resolveOwn--;if(!opp&&own)resolveEnemy--;
- if(resolveOwn<=0)previewWinner='Opponent wins';else if(resolveEnemy<=0)previewWinner='You win';else if(round>=20)previewWinner=resolveOwn===resolveEnemy?'Draw':resolveOwn>resolveEnemy?'You win':'Opponent wins'
+ if(resolveOwn<=0)previewWinner='Opponent wins';else if(resolveEnemy<=0)previewWinner='You win';else if(round>=20){
+  if(resolveOwn!==resolveEnemy)previewWinner=resolveOwn>resolveEnemy?'You win':'Opponent wins';
+  else {const delta=armyScore(board)-armyScore(enemy);previewWinner=Math.abs(delta)<.5?'Draw':delta>0?'You win':'Opponent wins'}
+ }
+}
+function revealedSlots(b){if(!trapReveals.has(b))trapReveals.set(b,new Set());return trapReveals.get(b)}
+function tacticPool(b){return b===board?hand:enemyTactics}
+function tacticReady(b,k){return !previewWinner&&tacticKeys.includes(k)&&tacticPool(b).includes(k)&&sideEnergy(b)>=cards[k].cost}
+function playTactic(a,k,target=null,other=null){
+ if(!tacticReady(a,k))return false;const o=a===board?enemy:board;
+ const valid=(t,b)=>t&&t.b===b&&rows.includes(t.row)&&Number.isInteger(t.i)&&!!b[t.row]?.[t.i];
+ switch(k){
+ case 'warcry':{
+  if(!valid(target,a)||target.row!=='attack')return false;
+  const ids=[target.i,...adjacent(a,'attack',target.i)].filter(i=>{const s=stateAt(a,'attack',i);return !s.acted&&!s.rally});
+  if(!ids.length)return false;for(const i of ids)stateAt(a,'attack',i).rally=1;break;
+ }
+ case 'siegesigil':{
+  if(!valid(target,o)||target.row!=='attack')return false;const ids=[target.i,...adjacent(o,'attack',target.i)];for(const i of ids)hurt(o,'attack',i,10);break;
+ }
+ case 'severenchantment':
+  if(!valid(target,o)||target.row==='retreat'||!stateAt(o,target.row,target.i).positive)return false;release(stateAt(o,target.row,target.i),'positive');break;
+ case 'supplycut':if(incomePenalty.get(o))return false;incomePenalty.set(o,2);break;
+ case 'fieldrotation':{
+  if(!valid(target,a)||!valid(other,a)||![target.row,other.row].includes('attack')||![target.row,other.row].includes('support'))return false;
+  const x=stateAt(a,target.row,target.i),y=stateAt(a,other.row,other.i);if(x.acted||y.acted||movementBlocked(x)||movementBlocked(y))return false;
+  const q=a[target.row][target.i];a[target.row][target.i]=a[other.row][other.i];a[other.row][other.i]=q;
+  const ps=pointsFor(a),n=ps[target.row][target.i];ps[target.row][target.i]=ps[other.row][other.i];ps[other.row][other.i]=n;
+  stateRows(a)[target.row][target.i]=y;stateRows(a)[other.row][other.i]=x;x.acted=y.acted=true;break;
+ }
+ case 'scout':{
+  const slot=target?.i;if(target?.b!==o||![0,1].includes(slot))return false;
+  const key=trapSlots(o)[slot];if(!key||revealedSlots(o).has(slot))return false;
+  if(key==='falsetrap'){trapSlots(o)[slot]=null;discard++}else revealedSlots(o).add(slot);break;
+ }
+ default:return false;
+ }
+ spend(a,cards[k].cost);const pool=tacticPool(a);pool.splice(pool.indexOf(k),1);discard++;return true
+}
+function finishTactic(k){tacticSource=null;selectedCard=null;selected=null;render();hint(cards[k].name+' used.')}
+function tacticClick(b,row,i){
+ const k=selectedCard,t={b,row,i};
+ if(k==='scout'){hint('Choose an opposing trap slot.');return}
+ if(k==='fieldrotation'&&!tacticSource){if(b!==board||!b[row][i]||!['attack','support'].includes(row)||stateAt(b,row,i).acted||movementBlocked(stateAt(b,row,i))){hint('Choose a ready friendly front or middle unit.');return}tacticSource=t;hint('Choose a ready friendly unit in the other row.');return}
+ if(playTactic(board,k,k==='fieldrotation'?tacticSource:t,k==='fieldrotation'?t:null))finishTactic(k);else hint('Tactic unavailable: check target, energy, and card supply.')
 }
 function inspectUnit(b,row,i){const k=b[row][i];if(!k)return;inspect(k);const s=stateAt(b,row,i);$('detail').append(' Current HP '+hpAt(b,row,i)+' · ATK '+effectiveAttack(b,row,i)+' · DEF '+effectiveDefense(b,row,i)+'. '+['positive','negative'].filter(slot=>s[slot]).map(slot=>cards[s[slot].key].name+' ('+s[slot].left+' remaining)').join(' · '))}
 function pointsFor(b){if(!progress.has(b))progress.set(b,Object.fromEntries(rows.map(row=>[row,Array(b[row].length).fill(0)])));return progress.get(b)}
@@ -323,15 +382,16 @@ function advanceRound(){
  if(previewWinner){hint('Preview ended. Reset to start again.');return}round++;
  // Evaluate natural gains together so a stolen point is not applied twice.
  const all=[...positions(board),...positions(enemy)], grants=[];
- for(const t of all){
-  if(!naturalEligible(t.b,t.row,t.i))continue;
+ const natural=[board,enemy].flatMap(b=>positions(b).filter(t=>naturalEligible(b,t.row,t.i)).sort((a,z)=>a.s.lastNatural-z.s.lastNatural).slice(0,2));
+ for(const t of natural){
+  t.s.lastNatural=round;
   if(t.s.parasite){const target=aliveState(t.b===board?enemy:board,t.s.parasite);t.s.parasite=null;if(target&&immature(target.key)&&!target.s.witch){grants.push(target);continue}}
   grants.push(t)
  }
  for(const t of grants)gain(t.b,t.row,t.i,1);
  for(const t of all){if(!t.b[t.row][t.i])continue;const s=t.s;if(s.positive?.key==='charm')gain(t.b,t.row,t.i,1);if(s.negative?.key==='plagueseal')hurt(t.b,t.row,t.i,5);if(!t.b[t.row][t.i])continue;if(s.poison){hurt(t.b,t.row,t.i,5);s.poison--}if(!t.b[t.row][t.i])continue;for(const slot of ['positive','negative'])if(s[slot]&&!['mirror','shield','flamesword','venomclaw','frostspear'].includes(s[slot].key)&&--s[slot].left===0)release(s,slot)}
- for(const t of all)for(const k of ['guard','witch','plague','weak','frost','root','caged'])t.s[k]=Math.max(0,t.s[k]-1);
- for(const t of [...positions(board),...positions(enemy)]){t.s.acted=false;t.s.intercepted=false;t.s.aided=false}updateResolve();freeze=Math.max(0,freeze-1);energy=Math.min(10,energy+3);enemyEnergy=Math.min(10,enemyEnergy+3);trapMode=false;trapSource=null;selected=null;selectedCard=null;parasiteTarget=null;render();hint(previewWinner||'Round '+round+' — growth, pressure and temporary effects resolved.')
+ for(const t of all)for(const k of ['guard','witch','plague','weak','frost','root','caged','rally','exposed'])t.s[k]=Math.max(0,t.s[k]-1);
+ for(const t of [...positions(board),...positions(enemy)]){t.s.acted=false;t.s.intercepted=false;t.s.aided=false}updateResolve();freeze=Math.max(0,freeze-1);energy=Math.min(10,energy+3-(incomePenalty.get(board)||0));enemyEnergy=Math.min(10,enemyEnergy+3-(incomePenalty.get(enemy)||0));incomePenalty.delete(board);incomePenalty.delete(enemy);tacticSource=null;trapMode=false;trapSource=null;selected=null;selectedCard=null;parasiteTarget=null;render();hint(previewWinner||'Round '+round+' — growth, pressure and temporary effects resolved.')
 }
 const $=id=>document.getElementById(id);
 let collectionChoice='dragon', collectionStage=0, supportChoice='milk';
@@ -341,19 +401,19 @@ const formations=[];for(let a=1;a<=7;a++)for(let m=1;m<=8-a;m++)formations.push(
 function validFormation(a){return Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=7)&&a.reduce((x,y)=>x+y,0)===9}
 function empty(a){if(!validFormation(a))throw Error('Invalid formation');return Object.fromEntries(rows.map((row,i)=>[row,Array(a[i]).fill(null)]))}
 function makeBoard(a,hero='dragon'){const b=empty(a);b.attack[Math.floor(b.attack.length/2)]='swordsman';b.retreat[0]=starter(hero);return b}
-function reset(n=formation,e=enemyFormation){if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';hand=initialHand.filter(k=>k!==starter(oh)&&k!=='swordsman');enemyRecruits=recruitKeys.filter(k=>k!==starter(eh)&&k!=='swordsman');energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);traps=[null,null];enemyTraps=['trap','falsetrap'];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Equal 9-energy starting budget. One hero and one swordsman per side; recruit further units with energy.');inspect(null);return true}
+function reset(n=formation,e=enemyFormation){if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';hand=initialHand.filter(k=>k!==starter(oh)&&k!=='swordsman');enemyRecruits=recruitKeys.filter(k=>k!==starter(eh)&&k!=='swordsman');enemyTactics=tacticKeys.slice();enemyTrapHand=trapKeys.slice();tacticSource=null;energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);traps=[null,null];enemyTraps=[null,null];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Equal 9-energy starting budget. One hero and one swordsman per side; recruit further units with energy.');inspect(null);return true}
 function previewFormation(side){const a=$ (side+'-formation').value.split('-').map(Number),root=$(side+'-formation-preview');root.replaceChildren();if(!validFormation(a))return;for(const [i,n] of a.entries()){const line=document.createElement('div');line.className='formation-mini mini-'+i;for(let j=0;j<n;j++){const cell=document.createElement('span');line.append(cell)}root.append(line)}}
 function initFormationControls(){for(const side of ['own','enemy']){const hs=$(side+'-hero');for(const k of fighters){const o=document.createElement('option');o.value=k;o.textContent=cards[starter(k)].name+' · '+cards[starter(k)].cost+' energy';hs.append(o)}hs.value='dragon';const el=$(side+'-formation');for(const a of formations){const key=a.join('-'),o=document.createElement('option');o.value=key;o.textContent=key+(formationNames[key]?' · '+formationNames[key]:'');el.append(o)}el.onchange=()=>previewFormation(side)}$('apply-formation').onclick=()=>reset($('own-formation').value.split('-').map(Number),$('enemy-formation').value.split('-').map(Number))}
 function moveUnit(b,fromRow,from,toRow,to,reaction=false){if(previewWinner||!b[fromRow]?.[from]||!Number.isInteger(to)||to<0||to>=b[toRow].length||b[toRow][to])return false;const s=stateAt(b,fromRow,from);if(movementBlocked(s)||(!reaction&&s.acted)||!spend(b,1))return false;s.acted=true;b[toRow][to]=b[fromRow][from];b[fromRow][from]=null;stateRows(b)[toRow][to]=s;stateRows(b)[fromRow][from]=freshState();pointsFor(b)[toRow][to]=pointsFor(b)[fromRow][from];pointsFor(b)[fromRow][from]=0;return true}
-function art(c){const wk=warriorKeys.find(k=>cards[k]===c);if(wk){const q=warriorArt[wk];return '<span class="warrior-art" style="--wx:'+q.x+'%;--wy:'+q.y+'%" aria-hidden="true"></span><span class="warrior-art-placeholder">'+c.name+'</span>'}const tk=trapKeys.find(k=>cards[k]===c);if(tk){const q=trapArt[tk];return '<span class="trap-art" style="--tx:'+q.x+'%;--ty:'+q.y+'%" aria-hidden="true"></span><span class="trap-art-placeholder">'+c.name+'</span>'}const ok=offensiveKeys.find(k=>cards[k]===c);if(ok){const q=offensiveArt[ok];return '<span class="offensive-art" style="--ox:'+q.x+'%;--oy:'+q.y+'%" aria-hidden="true"></span><span class="offensive-art-placeholder">'+c.name+'</span>'}const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
-function unit(key,gp=0,s=freshState()){const c=cards[key];return '<div class="unit growth-'+(stageOf[key]??'none')+'" style="--glow:'+c.glow+'">'+art(c)+(stageName(key)?'<span class="growth-badge">'+stageName(key)+(stageOf[key]<2?' '+gp+'/2':'')+'</span>':'')+(s.guard||s.witch||s.plague||s.weak||s.parasite||s.poison||s.frost||s.root||s.caged||s.acted?'<span class="effect-badge">'+[s.guard?'Guard':'',s.witch?'Hex':'',s.plague?'Plague':'',s.weak?'ATK↓':'',s.parasite?'Parasite':'',s.poison?'Poison':'',s.frost?'Frozen':'',s.root?'Rooted':'',s.caged?'Caged':'',s.acted?'Acted':''].filter(Boolean).join(' · ')+'</span>':'')+'<span class="attachments">'+['positive','negative'].filter(slot=>s[slot]).map(slot=>'<span class="equip '+slot+'" title="'+cards[s[slot].key].name+'">'+art(cards[s[slot].key])+'<span>'+s[slot].left+'</span></span>').join('')+'</span><span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+Math.max(0,c.hp-s.damage)+'</b><span>⚔ '+attackValue(c,s)+'</span></div>':'')+'</div>'}
+function art(c){const ek=extraKeys.find(k=>cards[k]===c);if(ek){const q=extraArt[ek];return '<span class="tactics-art" style="--qx:'+q.x+'%;--qy:'+q.y+'%" aria-hidden="true"></span><span class="tactics-art-placeholder">'+c.name+'</span>'}const wk=warriorKeys.find(k=>cards[k]===c);if(wk){const q=warriorArt[wk];return '<span class="warrior-art" style="--wx:'+q.x+'%;--wy:'+q.y+'%" aria-hidden="true"></span><span class="warrior-art-placeholder">'+c.name+'</span>'}const tk=trapKeys.find(k=>cards[k]===c);if(tk){const q=trapArt[tk];return '<span class="trap-art" style="--tx:'+q.x+'%;--ty:'+q.y+'%" aria-hidden="true"></span><span class="trap-art-placeholder">'+c.name+'</span>'}const ok=offensiveKeys.find(k=>cards[k]===c);if(ok){const q=offensiveArt[ok];return '<span class="offensive-art" style="--ox:'+q.x+'%;--oy:'+q.y+'%" aria-hidden="true"></span><span class="offensive-art-placeholder">'+c.name+'</span>'}const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
+function unit(key,gp=0,s=freshState()){const c=cards[key];return '<div class="unit growth-'+(stageOf[key]??'none')+'" style="--glow:'+c.glow+'">'+art(c)+(stageName(key)?'<span class="growth-badge">'+stageName(key)+(stageOf[key]<2?' '+gp+'/2':'')+'</span>':'')+(s.guard||s.witch||s.plague||s.weak||s.parasite||s.poison||s.frost||s.root||s.caged||s.acted||s.rally||s.exposed?'<span class="effect-badge">'+[s.guard?'Guard':'',s.witch?'Hex':'',s.plague?'Plague':'',s.weak?'ATK↓':'',s.parasite?'Parasite':'',s.poison?'Poison':'',s.frost?'Frozen':'',s.root?'Rooted':'',s.caged?'Caged':'',s.acted?'Acted':'',s.rally?'Rally':'',s.exposed?'Exposed':''].filter(Boolean).join(' · ')+'</span>':'')+'<span class="attachments">'+['positive','negative'].filter(slot=>s[slot]).map(slot=>'<span class="equip '+slot+'" title="'+cards[s[slot].key].name+'">'+art(cards[s[slot].key])+'<span>'+s[slot].left+'</span></span>').join('')+'</span><span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+Math.max(0,c.hp-s.damage)+'</b><span>⚔ '+attackValue(c,s)+'</span></div>':'')+'</div>'}
 function label(t){const e=document.createElement('div');e.className='row-label';e.textContent=t;return e}
 function makeSlot(side,row,i,key){const el=document.createElement('button');el.className='slot '+row+(key?'':' empty');el.style.gridColumn='auto';el.setAttribute('aria-label',(side==='own'?'Your ':'Opponent ')+row+' '+(i+1)+(key?', '+cards[key].name:', empty'));if(key)el.innerHTML=unit(key,pointsFor(side==='own'?board:enemy)[row][i],stateAt(side==='own'?board:enemy,row,i));
 if(side==='own'&&selected&&selected.row===row&&selected.i===i)el.classList.add('active');
-if(side==='own'&&!key&&selected&&((row==='retreat'&&selected.row==='attack'&&selectedCard==='potion')||(row==='attack'&&selected.row==='retreat'&&!selectedCard)))el.classList.add('target');
+if(side==='own'&&!key&&selected&&((row==='retreat'&&selected.row==='attack'&&selectedCard==='potion')||(row==='attack'&&['retreat','support'].includes(selected.row)&&!selectedCard)||(row==='support'&&selected.row==='attack'&&!selectedCard)))el.classList.add('target');
 el.onclick=()=>slotClick(side,row,i);return el}
 function trapSlots(b){return b===board?traps:enemyTraps}
-function placeTrap(k,i){if(!canPay(k))return;if(traps[i]){hint('This trap slot is occupied.');return}traps[i]=k;energy-=cards[k].cost;hand.splice(hand.indexOf(k),1);selectedCard=null;selected=null;render();hint('Hidden trap placed.')}
+function placeTrap(k,i,b=board){const pool=b===board?hand:enemyTrapHand,slots=trapSlots(b);if(previewWinner||!trapKeys.includes(k)||!pool.includes(k)||sideEnergy(b)<cards[k].cost||![0,1].includes(i))return false;if(slots[i]){hint('This trap slot is occupied.');return false}spend(b,cards[k].cost);slots[i]=k;pool.splice(pool.indexOf(k),1);revealedSlots(b).delete(i);selectedCard=null;selected=null;render();hint('Hidden trap placed.');return true}
 function movementBlocked(s){return s.root||s.frost||s.caged||s.positive?.key==='stoneskin'||s.negative?.key==='chain'}
 function enterTrap(entrant,row,i,owner,slot){
  if(entrant===owner||!entrant[row][i]||row!=='attack'||!Number.isInteger(slot)||slot<0||slot>1)return 'Invalid test entry.';
@@ -361,7 +421,7 @@ function enterTrap(entrant,row,i,owner,slot){
  if(movementBlocked(s))return 'Movement is blocked; trap remains hidden.';
  if(!key)return 'No trap in this slot.';
  if(familyOf[entrant[row][i]]==='eagle'&&['trap','swamp'].includes(key))return 'Eagle bypasses the ground trap; it remains hidden.';
- trapSlots(owner)[slot]=null;discard++;
+ trapSlots(owner)[slot]=null;revealedSlots(owner).delete(slot);discard++;
  switch(key){
  case 'trap':hurt(entrant,row,i,15);break;
  case 'swamp':s.root=Math.max(s.root,1);break;
@@ -372,22 +432,23 @@ function enterTrap(entrant,row,i,owner,slot){
  return cards[key].name+' triggered. '+cards[key].short+'.'
 }
 function makeTrap(side,i){
- const el=document.createElement('button'),owner=side==='own'?board:enemy,key=trapSlots(owner)[i];
+ const el=document.createElement('button'),owner=side==='own'?board:enemy,key=trapSlots(owner)[i],visible=side==='own'||revealedSlots(owner).has(i);
  el.className='slot trap'+(key?' armed':'');el.style.gridColumn='auto';
- el.setAttribute('aria-label',(side==='own'?'Your':'Opponent')+' trap '+(i+1)+(key?(side==='own'?', '+cards[key].name:', hidden card'):', empty'));
- if(key&&side==='own')el.innerHTML=art(cards[key]);else el.textContent=key?'?':'◇';
+ el.setAttribute('aria-label',(side==='own'?'Your':'Opponent')+' trap '+(i+1)+(key?(visible?', '+cards[key].name:', hidden card'):', empty'));
+ if(key&&visible)el.innerHTML=art(cards[key]);else el.textContent=key?'?':'◇';
  el.onclick=()=>{if(trapMode){if(!trapSource||trapSource.b===owner){hint('Select an attack creature, then an opposing trap slot.');return}const a=trapSource,msg=enterTrap(a.b,a.row,a.i,owner,i);trapMode=false;trapSource=null;render();hint(msg);return}
- if(side==='own'&&trapKeys.includes(selectedCard)){placeTrap(selectedCard,i);return}
- if(side==='own'&&key)inspect(key);else hint(key?'A hidden opposing trap.':'Empty trap slot.')
+ if(selectedCard==='scout'&&side==='enemy'){if(playTactic(board,'scout',{b:owner,i}))finishTactic('scout');else hint('No unrevealed enemy trap or insufficient energy.');return}
+ if(trapKeys.includes(selectedCard)){placeTrap(selectedCard,i,owner);return}
+ if(visible&&key)inspect(key);else hint(key?'A hidden opposing trap.':'Empty trap slot.')
  };return el
 }
 function renderSide(id,b,order){const root=$(id);root.replaceChildren();for(const row of order){const line=document.createElement('div');line.className='battle-row '+row+'-row';const caption=label(({attack:'Front',support:'Middle',retreat:'Protected rear'})[row]+' · '+b[row].length);root.append(caption);if(row==='attack')line.append(makeTrap(id,0));for(let i=0;i<b[row].length;i++)line.append(makeSlot(id,row,i,b[row][i]));if(row==='attack')line.append(makeTrap(id,1));root.append(line)}}
-function render(){renderCollection();renderSide('enemy',enemy,['retreat','support','attack']);renderSide('own',board,['attack','support','retreat']);$('weather').textContent=weather;$('energy').textContent=energy;$('enemy-energy').textContent=enemyEnergy;$('battle-status').textContent=previewWinner||('Resolve: '+resolveOwn+' / '+resolveEnemy+' · '+(20-round)+' rounds left');$('discard-count').textContent=discard;$('round-count').textContent=round;$('hand').replaceChildren();for(const key of hand){const c=cards[key];const el=document.createElement('button');el.className='card'+(selectedCard===key?' selected':'');el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';el.setAttribute('aria-label',c.name+', '+c.kind+', cost '+c.cost);el.innerHTML='<span class="cost">'+c.cost+'</span>'+art(c)+'<strong>'+c.name+'</strong><small>'+c.kind+'</small>';el.onclick=()=>{selectedCard=key;trapMode=false;trapSource=null;strikeMode=false;strikeSource=null;parasiteTarget=null;inspect(key);if(key==='druid'||key==='frozen'){useGlobal(key);return}render();hint(recruitKeys.includes(key)?'Choose an eligible empty slot. Opponent recruitment is test-only.':attachmentKeys.includes(key)?(cards[key].polarity==='positive'?'Choose your own creature.':'Choose an enemy creature.'):specialKeys.includes(key)?(cards[key].kind==='Anti-Growth'?'Choose an enemy creature.':'Choose a friendly creature.'):key==='milk'?'Select your baby creature to give +2 Growth Points.':key==='butcher'?'Select your young creature to give +2 Growth Points.':key==='potion'?'Select a fighter, then its empty Retreat slot.':(key==='fire'||key==='ice')?'Select your adult Dragon to preview evolution.':trapKeys.includes(key)?'Tap an empty trap slot.':key==='storm'?'Tap the central Weather slot.':'Inspect fighter card. Summoning rules are not implemented.')};$('hand').append(el)}}
+function render(){renderCollection();renderSide('enemy',enemy,['retreat','support','attack']);renderSide('own',board,['attack','support','retreat']);$('weather').textContent=weather;$('energy').textContent=energy;$('enemy-energy').textContent=enemyEnergy;$('battle-status').textContent=previewWinner||('Resolve: '+resolveOwn+' / '+resolveEnemy+' · '+(20-round)+' rounds left');$('discard-count').textContent=discard;$('round-count').textContent=round;$('hand').replaceChildren();for(const key of hand){const c=cards[key];const el=document.createElement('button');el.className='card'+(selectedCard===key?' selected':'');el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';el.setAttribute('aria-label',c.name+', '+c.kind+', cost '+c.cost);el.innerHTML='<span class="cost">'+c.cost+'</span>'+art(c)+'<strong>'+c.name+'</strong><small>'+c.kind+'</small>';el.onclick=()=>{selectedCard=key;tacticSource=null;trapMode=false;trapSource=null;strikeMode=false;strikeSource=null;parasiteTarget=null;inspect(key);if(key==='supplycut'){if(playTactic(board,key))finishTactic(key);else hint('Supply Cut unavailable.');return}if(key==='druid'||key==='frozen'){useGlobal(key);return}render();hint(tacticKeys.includes(key)?(key==='scout'?'Choose an opposing trap slot.':key==='fieldrotation'?'Choose two ready allies, one front and one middle.':'Choose an eligible target.'):recruitKeys.includes(key)?'Choose an eligible empty slot. Opponent recruitment is test-only.':attachmentKeys.includes(key)?(cards[key].polarity==='positive'?'Choose your own creature.':'Choose an enemy creature.'):specialKeys.includes(key)?(cards[key].kind==='Anti-Growth'?'Choose an enemy creature.':'Choose a friendly creature.'):key==='milk'?'Select your baby creature to give +2 Growth Points.':key==='butcher'?'Select your young creature to give +2 Growth Points.':key==='potion'?'Select a fighter, then its empty Retreat slot.':(key==='fire'||key==='ice')?'Select your adult Dragon to preview evolution.':trapKeys.includes(key)?'Tap an empty trap slot.':key==='storm'?'Tap the central Weather slot.':'Inspect fighter card. Summoning rules are not implemented.')};$('hand').append(el)}}
 function renderCollection(){
 const tabs=$('stage-tabs');tabs.replaceChildren();
-for(const [i,name] of ['Baby','Young','Adult','Supports','Attachments','Traps','Warriors'].entries()){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(collectionStage===i));b.onclick=()=>{collectionStage=i;renderCollection()};tabs.append(b)}
+for(const [i,name] of ['Baby','Young','Adult','Supports','Attachments','Traps','Warriors','Tactics'].entries()){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(collectionStage===i));b.onclick=()=>{collectionStage=i;renderCollection()};tabs.append(b)}
 const root=$('collection');root.replaceChildren();
-const keys=collectionStage===6?warriorKeys:collectionStage===5?trapKeys:collectionStage===4?attachmentKeys:collectionStage===3?supportKeys:fighters.map(f=>growth[f][collectionStage]);
+const keys=collectionStage===7?tacticKeys:collectionStage===6?warriorKeys:collectionStage===5?trapKeys:collectionStage===4?attachmentKeys:collectionStage===3?supportKeys:fighters.map(f=>growth[f][collectionStage]);
 for(const key of keys){
  const c=cards[key],el=document.createElement('button'),chosen=collectionStage>=3?supportChoice===key:collectionChoice===familyOf[key];
  el.className='card illustrated'+(chosen?' selected':'');el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';
@@ -402,7 +463,7 @@ const l=$('lineup');l.replaceChildren();if(collectionStage===0||collectionStage=
 }
 function inspect(key){$('detail').replaceChildren();const b=document.createElement('b');if(!key){b.textContent='Ancient Wilds';$('detail').append(b,' — Choose a card to inspect its abilities, or select a fighter to preview retreat.');return}const c=cards[key];b.textContent=c.name+' · '+c.kind;$('detail').append(b,' — '+c.desc+(c.hp?' HP '+c.hp+' · ATK '+c.atk+' · DEF '+c.def+'.':''))}
 function hint(s){$('hint').textContent=s}
-function slotClick(side,row,i){const b=side==='own'?board:enemy;const key=b[row][i];if(previewWinner){if(key)inspectUnit(b,row,i);return}if(recruitKeys.includes(selectedCard)){if(!recruit(b,row,i,selectedCard)){hint('Recruitment denied: slot, energy, card supply or duplicate hero.');return}selectedCard=null;selected=null;render();inspectUnit(b,row,i);hint('Unit recruited. It can act next round.');return}if(trapMode){if(row!=='attack'||!key){hint('Choose an occupied attack slot.');return}trapSource={b,row,i};hint('Choose an opposing trap slot.');return}if(strikeMode){selectStrike(b,row,i);return}if(attachmentKeys.includes(selectedCard)){equip(selectedCard,b,row,i);return}if(specialKeys.includes(selectedCard)&&!['druid','frozen'].includes(selectedCard)){useGrowthCard(selectedCard,b,row,i);return}if(side==='enemy'){if(key)inspectUnit(b,row,i);return}
+function slotClick(side,row,i){const b=side==='own'?board:enemy;const key=b[row][i];if(previewWinner){if(key)inspectUnit(b,row,i);return}if(tacticKeys.includes(selectedCard)){tacticClick(b,row,i);return}if(recruitKeys.includes(selectedCard)){if(!recruit(b,row,i,selectedCard)){hint('Recruitment denied: slot, energy, card supply or duplicate hero.');return}selectedCard=null;selected=null;render();inspectUnit(b,row,i);hint('Unit recruited. It can act next round.');return}if(trapMode){if(row!=='attack'||!key){hint('Choose an occupied attack slot.');return}trapSource={b,row,i};hint('Choose an opposing trap slot.');return}if(strikeMode){selectStrike(b,row,i);return}if(attachmentKeys.includes(selectedCard)){equip(selectedCard,b,row,i);return}if(specialKeys.includes(selectedCard)&&!['druid','frozen'].includes(selectedCard)){useGrowthCard(selectedCard,b,row,i);return}if(side==='enemy'){if(key)inspectUnit(b,row,i);return}
 if(selectedCard==='milk'||selectedCard==='butcher'){
  const support=selectedCard, c=cards[support], required=support==='milk'?0:1;
  if(!hand.includes(support)||energy<c.cost){hint(c.name+' requires '+c.cost+' energy and an unused card.');return}
@@ -410,11 +471,11 @@ if(selectedCard==='milk'||selectedCard==='butcher'){
  if(!gain(b,row,i,2)){hint('Growth is blocked.');return}
  energy-=c.cost;hand.splice(hand.indexOf(support),1);discard++;selectedCard=null;selected=null;render();inspect(b[row][i]);hint(c.name+' used: +2 Growth Points.');return
 }
-if(selectedCard==='fire'||selectedCard==='ice'){if(key&&familyOf[key]==='dragon'&&row!=='retreat'){if(stageOf[key]!==2){hint('Dragon must reach adulthood before branching evolution.');return}const evolved=selectedCard;b[row][i]=evolved;selectedCard=null;selected=null;render();inspect(evolved);hint('Dragon branching evolution preview.');return}}
+if(selectedCard==='fire'||selectedCard==='ice'){if(key&&familyOf[key]==='dragon'&&row!=='retreat'){if(stageOf[key]!==2){hint('Dragon must reach adulthood before branching evolution.');return}if(!canPay(selectedCard))return;const evolved=selectedCard;energy-=cards[evolved].cost;hand.splice(hand.indexOf(evolved),1);b[row][i]=evolved;selectedCard=null;selected=null;render();inspect(evolved);hint('Dragon branching evolution preview.');return}}
 if(selectedCard==='potion'&&row==='retreat'&&selected&&selected.row==='attack'&&!key){if(!hand.includes('potion')||!moveUnit(b,'attack',selected.i,'retreat',i,true)){hint('Movement blocked or destination unavailable.');return}hand.splice(hand.indexOf('potion'),1);discard++;selected=null;selectedCard=null;render();hint('Fighter retreated into a free rear slot.');return}
-if(!selectedCard&&selected?.row==='retreat'&&row==='attack'&&!key&&b.retreat[selected.i]){if(!moveUnit(b,'retreat',selected.i,'attack',i)){hint('Movement blocked or destination unavailable.');return}selected=null;render();hint('Hero deployed to the frontline.');return}
-if(key){selected={row,i};inspectUnit(b,row,i);render();hint(row==='attack'?'Select Swift Escape, then a free rear slot (1 energy).':row==='retreat'?'Choose a free frontline slot to deploy (1 energy, one action).':'Fighter selected.')}else{hint('Empty '+row+' slot.');}}
-initFormationControls();document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{if(b.dataset.env==='Weather'&&selectedCard==='storm'){weather='Thunderstorm';selectedCard=null;render();hint('Weather changed in preview.')}else hint(b.dataset.env+' is a shared battlefield slot.')});$('test-trap').onclick=()=>{trapMode=true;trapSource=null;strikeMode=false;strikeSource=null;selectedCard=null;selected=null;render();hint('Test only: choose an attack creature on either side, then an opposing trap slot.')};$('strike').onclick=()=>{trapMode=false;trapSource=null;strikeMode=true;strikeSource=null;selectedCard=null;selected=null;render();hint('Test only: choose an available fighter in either front or eligible middle row.')};$('grow').onclick=()=>{strikeMode=false;strikeSource=null;advanceRound()};$('reset').onclick=()=>reset();reset();
+if(!selectedCard&&selected&&selected.row!==row&&!key&&b[selected.row][selected.i]&&((row==='attack'&&['retreat','support'].includes(selected.row))||(row==='support'&&selected.row==='attack'))){if(!moveUnit(b,selected.row,selected.i,row,i)){hint('Movement blocked or destination unavailable.');return}selected=null;render();hint('Unit repositioned. It has used its action.');return}
+if(key){selected={row,i};inspectUnit(b,row,i);render();hint(row==='attack'?'Move to an empty middle slot, or use Swift Escape to retreat.':'Choose a free frontline slot (1 energy, one action).')}else{hint('Empty '+row+' slot.');}}
+initFormationControls();document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{if(b.dataset.env==='Weather'&&selectedCard==='storm'){if(weather==='Thunderstorm'||!canPay('storm'))return;weather='Thunderstorm';pay('storm');render();hint('Weather changed in preview.')}else hint(b.dataset.env+' is a shared battlefield slot.')});$('test-trap').onclick=()=>{trapMode=true;trapSource=null;strikeMode=false;strikeSource=null;selectedCard=null;selected=null;render();hint('Test only: choose an attack creature on either side, then an opposing trap slot.')};$('strike').onclick=()=>{trapMode=false;trapSource=null;strikeMode=true;strikeSource=null;selectedCard=null;selected=null;render();hint('Test only: choose an available fighter in either front or eligible middle row.')};$('grow').onclick=()=>{strikeMode=false;strikeSource=null;advanceRound()};$('reset').onclick=()=>reset();reset();
 const atlas=new Image();
 atlas.onload=()=>{if(atlas.naturalWidth===1440&&atlas.naturalHeight===640){document.documentElement.classList.add('art-ready');$('art-status').textContent='Illustrated cards loaded.'}else{$('art-status').textContent='Card artwork has unexpected dimensions.'}};
 atlas.onerror=()=>{$('art-status').textContent='Illustrated artwork unavailable. Add legends-art(1).webp beside index.html.'};
@@ -435,5 +496,8 @@ trapAtlas.src='./legends-trap-art.webp';
 const warriorAtlas=new Image();
 warriorAtlas.onload=()=>{if(warriorAtlas.naturalWidth===1200&&warriorAtlas.naturalHeight===480){document.documentElement.style.setProperty('--warrior-atlas','url("./legends-warrior-art.webp")');document.documentElement.classList.add('warrior-ready')}};
 warriorAtlas.src='./legends-warrior-art.webp';
+const tacticsAtlas=new Image();
+tacticsAtlas.onload=()=>{if(tacticsAtlas.naturalWidth===960&&tacticsAtlas.naturalHeight===480){document.documentElement.style.setProperty('--tactics-atlas','url("./legends-tactics-art.webp")');document.documentElement.classList.add('tactics-ready')}};
+tacticsAtlas.src='./legends-tactics-art.webp';
 </script>
 </body></html>
