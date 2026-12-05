@@ -32,7 +32,7 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 .art-ready .hand .card .fighter-art{height:auto;max-height:62%}
 .collection-art-status{font:10px/1.5 system-ui;color:#c7b889;margin:4px}
 .art-ready .collection-art-status{display:none}
-</style>
+.growth-controls{display:flex;align-items:center;gap:7px;margin:9px 0;font:10px system-ui;color:#c6d5bd}.growth-controls button{border-color:#bba16c;color:#f3d9a0}.growth-badge{position:absolute;top:2px;right:2px;background:#101b17dc;color:#e8ce91;font:8px system-ui;padding:1px 3px;border-radius:4px;z-index:2}.growth-0 svg{transform:scale(.78)}.growth-1 svg{transform:scale(.9)}.retreat .growth-badge{display:none}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -64,8 +64,8 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 <div class="formation" aria-label="Select formation"><span>FORMATION</span><button data-formation="1">1 attacker</button><button data-formation="2" aria-pressed="true">2 attackers</button><button data-formation="3">3 attackers</button></div>
 <div class="hand-label"><span>YOUR HAND</span><span>DECK 25 · DISCARD 0</span></div><div id="hand" class="hand"></div>
 <div class="detail" id="detail" aria-live="polite"><b>Ancient Wilds</b> — Choose a card to inspect its abilities, or select a fighter to preview retreat.</div>
-<div class="bottom"><div class="hint" id="hint" aria-live="polite">Formation and card layout demo.</div><button class="reset" id="reset">Reset</button><button class="end" disabled title="Combat rules are not implemented">End Turn</button></div>
-<details class="collection" open><summary>Fighter Collection · 9 cards</summary><p class="note">Select a fighter to view abilities, counters and evolution paths. Try it in an occupied attack slot (local preview only).</p><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
+<div class="growth-controls"><button class="reset" id="grow">Preview next growth stage</button><span>Baby → Young → Adult → Evolution</span></div><div class="bottom"><div class="hint" id="hint" aria-live="polite">Formation and card layout demo.</div><button class="reset" id="reset">Reset</button><button class="end" disabled title="Combat rules are not implemented">End Turn</button></div>
+<details class="collection" open><summary>Fighter Collection · 9 cards</summary><p class="note">Illustrated mature-form references (Baby Dragon shows its starter). Select a family to see its growth stages and try its baby form in an occupied attack slot. Juvenile illustrations are provisional.</p><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
 </div></div>
 <script>
 'use strict';
@@ -88,19 +88,35 @@ const cards={
 };
 const fighters=['scorpion','wolf','dragon','cobra','eagle','golem','spider','minotaur','phoenix'];
 const artPositions=Object.freeze(Object.fromEntries(fighters.map((key,i)=>[key,{x:(i%3)*50,y:Math.floor(i/3)*50,portrait:Math.floor(i/3)*100*320/(960-216)}])));
+// Growth is match-local. These values are provisional for balancing.
+// Approved adult stats remain unchanged; Baby Dragon keeps its existing starter stats.
+const babyNames={dragon:'Baby Dragon',wolf:'Shadow Wolf Pup',scorpion:'Venom Scorpling',golem:'Stone Golem Seedling',eagle:'Thunder Eaglet',cobra:'Emerald Cobra Hatchling',phoenix:'Phoenix Chick',minotaur:'Minotaur Calf',spider:'Phantom Spiderling'};
+const growth=Object.create(null),stageOf=Object.create(null),familyOf=Object.create(null);
+for(const key of fighters){
+  const base=cards[key],baby=key==='dragon'?key:key+'_baby',young=key+'_young',adult=key==='dragon'?'dragon_adult':key;
+  const stats=(c,m)=>({hp:Math.max(1,Math.round(c.hp*m)),atk:Math.max(1,Math.round(c.atk*m)),def:Math.max(1,Math.round(c.def*m))});
+  if(key!=='dragon')cards[baby]={...base,...stats(base,.6),name:babyNames[key],desc:'Starter form. Grows during the match.'};
+  cards[young]={...base,...stats(base,key==='dragon'?1.12:.8),name:'Young '+(key==='dragon'?'Dragon':base.name),desc:'Juvenile form. Grows into the adult form.'};
+  if(key==='dragon')cards[adult]={...base,...stats(base,1.25),name:'Adult Dragon',evolutions:['Fire Dragon','Ice Dragon'],desc:'Mature form. Eligible for Fire or Ice evolution.'};
+  growth[key]=[baby,young,adult];
+  growth[key].forEach((id,stage)=>{stageOf[id]=stage;familyOf[id]=key});
+}
+const starter=key=>growth[key]?.[0]||key;
+const stageName=key=>['Baby','Young','Adult'][stageOf[key]]||'';
+function advanceCreature(key){const family=familyOf[key];return family?growth[family][Math.min(2,stageOf[key]+1)]:key}
 function spriteStyle(key){const p=artPositions[key];return p?'--card-x:'+p.x+'%;--card-y:'+p.y+'%;--portrait-y:'+p.portrait+'%':''}
 function fighterKey(c){return fighters.find(key=>cards[key]===c)}
 function cardFace(key){return '<span class="card-face" aria-hidden="true" style="'+spriteStyle(key)+'"></span>'}
 
-const hand=['dragon','potion','fire','trap','storm'];
+const hand=['dragon','potion','fire','ice','trap'];
 const $=id=>document.getElementById(id);
 let collectionChoice='dragon';
 let formation=2,board,enemy,selected=null,selectedCard=null,traps=[null,null],weather='Clear skies';
 const empty=()=>({attack:[null,null,null],support:[null,null,null],retreat:[null,null,null]});
-function makeBoard(n){const b=empty(); b.support[1]='owl'; if(n===1)b.attack[1]='dragon';if(n===2){b.attack[0]='dragon';b.attack[2]='scorpion'}if(n===3)b.attack=['dragon','wolf','scorpion'];return b}
-function reset(n=formation){formation=n;board=makeBoard(n);enemy=empty();enemy.attack[1]='wolf';enemy.support[0]='owl';enemy.support[2]='scorpion';traps=[null,null];weather='Clear skies';selected=null;selectedCard=null;render();hint('Formation and card layout demo.');inspect(null)}
+function makeBoard(n){const b=empty();b.support[1]='owl';if(n===1)b.attack[1]=starter('dragon');if(n===2){b.attack[0]=starter('dragon');b.attack[2]=starter('scorpion')}if(n===3)b.attack=['dragon','wolf','scorpion'].map(starter);return b}
+function reset(n=formation){formation=n;board=makeBoard(n);enemy=empty();enemy.attack[1]=starter('wolf');enemy.support[0]='owl';enemy.support[2]=starter('scorpion');traps=[null,null];weather='Clear skies';selected=null;selectedCard=null;render();hint('Formation and card layout demo.');inspect(null)}
 function art(c){const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
-function unit(key){const c=cards[key];return '<div class="unit" style="--glow:'+c.glow+'">'+art(c)+'<span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+c.hp+'</b><span>⚔ '+c.atk+'</span></div>':'')+'</div>'}
+function unit(key){const c=cards[key];return '<div class="unit growth-'+(stageOf[key]??'none')+'" style="--glow:'+c.glow+'">'+art(c)+(stageName(key)?'<span class="growth-badge">'+stageName(key)+'</span>':'')+'<span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+c.hp+'</b><span>⚔ '+c.atk+'</span></div>':'')+'</div>'}
 function label(t){const e=document.createElement('div');e.className='row-label';e.textContent=t;return e}
 function makeSlot(side,row,i,key){const el=document.createElement('button');el.className='slot '+row+(key?'':' empty');el.style.gridColumn=String(i+2);el.setAttribute('aria-label',(side==='own'?'Your ':'Opponent ')+row+' '+(i+1)+(key?', '+cards[key].name:', empty'));if(key)el.innerHTML=unit(key);
 if(side==='own'&&selected&&selected.row===row&&selected.i===i)el.classList.add('active');
@@ -108,19 +124,19 @@ if(side==='own'&&row==='retreat'&&selected&&selected.row==='attack'&&selected.i=
 el.onclick=()=>slotClick(side,row,i);return el}
 function makeTrap(side,i){const el=document.createElement('button');el.className='slot trap';el.style.gridColumn=i===0?'1':'5';const key=side==='own'?traps[i]:null;el.setAttribute('aria-label',side+' trap '+(i+1)+(key?', '+cards[key].name:''));el.textContent=side==='enemy'?'?':key?'✦':'◇';el.onclick=()=>{if(side==='own'&&selectedCard==='trap'&&!traps[i]){traps[i]='trap';selectedCard=null;render();hint('Hidden trap placed in preview.')}else inspect(key||'trap')};return el}
 function renderSide(id,b,rows){const root=$(id);root.replaceChildren();for(const row of rows){root.append(label(row));if(row==='attack')root.append(makeTrap(id,0));for(let i=0;i<3;i++)root.append(makeSlot(id,row,i,b[row][i]));if(row==='attack')root.append(makeTrap(id,1))}}
-function render(){renderCollection();renderSide('enemy',enemy,['retreat','support','attack']);renderSide('own',board,['attack','support','retreat']);$('weather').textContent=weather;$('energy').textContent=6-formation;document.querySelectorAll('[data-formation]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.formation)===formation)));$('hand').replaceChildren();for(const key of hand){const c=cards[key];const el=document.createElement('button');el.className='card'+(selectedCard===key?' selected':'');el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';el.setAttribute('aria-label',c.name+', '+c.kind+', cost '+c.cost);el.innerHTML='<span class="cost">'+c.cost+'</span>'+art(c)+'<strong>'+c.name+'</strong><small>'+c.kind+'</small>';el.onclick=()=>{selectedCard=key;inspect(key);render();hint(key==='potion'?'Select a fighter, then its empty Retreat slot.':key==='fire'?'Select your Baby Dragon to preview evolution.':key==='trap'?'Tap an empty trap slot.':key==='storm'?'Tap the central Weather slot.':'Inspect fighter card. Summoning rules are not implemented.')};$('hand').append(el)}}
+function render(){renderCollection();renderSide('enemy',enemy,['retreat','support','attack']);renderSide('own',board,['attack','support','retreat']);$('weather').textContent=weather;$('energy').textContent=6-formation;document.querySelectorAll('[data-formation]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.formation)===formation)));$('hand').replaceChildren();for(const key of hand){const c=cards[key];const el=document.createElement('button');el.className='card'+(selectedCard===key?' selected':'');el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';el.setAttribute('aria-label',c.name+', '+c.kind+', cost '+c.cost);el.innerHTML='<span class="cost">'+c.cost+'</span>'+art(c)+'<strong>'+c.name+'</strong><small>'+c.kind+'</small>';el.onclick=()=>{selectedCard=key;inspect(key);render();hint(key==='potion'?'Select a fighter, then its empty Retreat slot.':(key==='fire'||key==='ice')?'Select your adult Dragon to preview evolution.':key==='trap'?'Tap an empty trap slot.':key==='storm'?'Tap the central Weather slot.':'Inspect fighter card. Summoning rules are not implemented.')};$('hand').append(el)}}
 function renderCollection(){
 const root=$('collection');root.replaceChildren();
 for(const key of fighters){const c=cards[key],el=document.createElement('button');el.className='card illustrated'+(collectionChoice===key?' selected':'');el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';el.setAttribute('aria-label',c.name+', health '+c.hp+', attack '+c.atk+', defense '+c.def+', cost '+c.cost);el.setAttribute('aria-pressed',String(collectionChoice===key));el.innerHTML=cardFace(key)+'<span class="cost">'+c.cost+'</span>'+art(c)+'<strong>'+c.name+'</strong><small>'+(c.attackType||'Fighter')+'</small><div class="card-stats"><span>♥ '+c.hp+'</span><span>⚔ '+c.atk+'</span><span>⛨ '+c.def+'</span></div>';el.onclick=()=>{collectionChoice=key;renderCollection()};root.append(el)}
-const c=cards[collectionChoice];$('collection-detail').replaceChildren();const b=document.createElement('b');b.textContent=c.name;$('collection-detail').append(b,' — '+c.desc+' Energy: '+c.cost+'.');const l=$('lineup');l.replaceChildren();for(let i=0;i<3;i++){const btn=document.createElement('button');btn.textContent='Try in attack '+(i+1);btn.disabled=!board.attack[i];btn.onclick=()=>{if(!board.attack[i])return;board.attack[i]=collectionChoice;selected=null;selectedCard=null;render();inspect(collectionChoice);hint('Lineup changed in local preview.')};l.append(btn)}
+const c=cards[collectionChoice], stages=growth[collectionChoice].map(k=>cards[k]);$('collection-detail').replaceChildren();const b=document.createElement('b');b.textContent=c.name;$('collection-detail').append(b,' — '+c.desc+' Energy: '+c.cost+'. Growth: '+stages.map((s,i)=>['Baby','Young','Adult'][i]+' '+s.name+' (HP '+s.hp+', ATK '+s.atk+', DEF '+s.def+')').join(' → ')+'.');const l=$('lineup');l.replaceChildren();for(let i=0;i<3;i++){const btn=document.createElement('button');btn.textContent='Try in attack '+(i+1);btn.disabled=!board.attack[i];btn.onclick=()=>{if(!board.attack[i])return;board.attack[i]=starter(collectionChoice);selected=null;selectedCard=null;render();inspect(starter(collectionChoice));hint('New creature starts as a baby.')};l.append(btn)}
 }
 function inspect(key){$('detail').replaceChildren();const b=document.createElement('b');if(!key){b.textContent='Ancient Wilds';$('detail').append(b,' — Choose a card to inspect its abilities, or select a fighter to preview retreat.');return}const c=cards[key];b.textContent=c.name+' · '+c.kind;$('detail').append(b,' — '+c.desc+(c.hp?' HP '+c.hp+' · ATK '+c.atk+' · DEF '+c.def+'.':''))}
 function hint(s){$('hint').textContent=s}
 function slotClick(side,row,i){const b=side==='own'?board:enemy;const key=b[row][i];if(side==='enemy'){if(key)inspect(key);return}
-if(selectedCard==='fire'&&key==='dragon'&&row!=='retreat'){b[row][i]='fire';selectedCard=null;selected=null;render();inspect('fire');hint('Fire Dragon evolution preview.');return}
+if(selectedCard==='fire'||selectedCard==='ice'){if(key&&familyOf[key]==='dragon'&&row!=='retreat'){if(stageOf[key]!==2){hint('Dragon must reach adulthood before branching evolution.');return}const evolved=selectedCard;b[row][i]=evolved;selectedCard=null;selected=null;render();inspect(evolved);hint('Dragon branching evolution preview.');return}}
 if(selectedCard==='potion'&&row==='retreat'&&selected&&selected.row==='attack'&&selected.i===i&&!key&&b.attack[i]){b.retreat[i]=b.attack[i];b.attack[i]=null;selected=null;selectedCard=null;render();hint('Fighter retreated to the matching back slot.');return}
 if(key){selected={row,i};inspect(key);render();hint(row==='attack'?'Select Swift Escape, then the matching Retreat slot.':'Fighter selected.')}else{hint('Empty '+row+' slot.');}}
-document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>reset(Number(b.dataset.formation)));document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{if(b.dataset.env==='Weather'&&selectedCard==='storm'){weather='Thunderstorm';selectedCard=null;render();hint('Weather changed in preview.')}else hint(b.dataset.env+' is a shared battlefield slot.')});$('reset').onclick=()=>reset();reset(2);
+document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>reset(Number(b.dataset.formation)));document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{if(b.dataset.env==='Weather'&&selectedCard==='storm'){weather='Thunderstorm';selectedCard=null;render();hint('Weather changed in preview.')}else hint(b.dataset.env+' is a shared battlefield slot.')});$('grow').onclick=()=>{for(const b of [board,enemy])for(const row of ['attack','support','retreat'])b[row]=b[row].map(advanceCreature);selected=null;selectedCard=null;render();hint('Growth advanced in local preview. Match progression rules are not finalized.');};$('reset').onclick=()=>reset();reset(2);
 const atlas=new Image();
 atlas.onload=()=>{if(atlas.naturalWidth===864&&atlas.naturalHeight===960){document.documentElement.classList.add('art-ready');$('art-status').textContent='Illustrated cards loaded.'}else{$('art-status').textContent='Card artwork has unexpected dimensions.'}};
 atlas.onerror=()=>{$('art-status').textContent='Illustrated artwork unavailable. Add fighter-cards.webp beside index.html.'};
