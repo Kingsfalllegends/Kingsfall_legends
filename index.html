@@ -62,6 +62,9 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 .equip{display:block;position:relative;width:24px;height:24px;border:1px solid #e8c66b;border-radius:3px;background:#233323;overflow:hidden}
 .equip.negative{border-color:#ce82d6;background:#361a3c}.equip .attachment-art{width:100%;height:100%}.equip .attachment-art-placeholder{min-height:0;font-size:6px;line-height:1}.equip>span:last-child{position:absolute;right:0;bottom:0;background:#101914;color:#fff4d2;font:8px system-ui;padding:1px}
 .collection-grid .card:has(.attachment-art){aspect-ratio:auto;border:1px solid #c5a15e}
+.offensive-art{display:none}.offensive-art-placeholder{display:grid;place-items:center;min-height:44px;font:10px system-ui;color:#e0c895;text-align:center}
+.offensive-ready .offensive-art{display:block;width:100%;aspect-ratio:1;border-radius:5px;background-image:var(--offensive-atlas);background-size:200% 200%;background-position:var(--ox) var(--oy);background-repeat:no-repeat;flex-shrink:0}
+.offensive-ready .offensive-art-placeholder{display:none}.equip .offensive-art{width:100%;height:100%}.equip .offensive-art-placeholder{min-height:0;font-size:6px;line-height:1}.collection-grid .card:has(.offensive-art){aspect-ratio:auto;border:1px solid #c5a15e}
 </style>
 </head>
 <body>
@@ -97,7 +100,7 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 <div class="hand-label"><span>PREVIEW HAND</span><span>DISCARD <b id="discard-count">0</b></span></div><div id="hand" class="hand"></div>
 <div class="detail" id="detail" aria-live="polite"><b>Ancient Wilds</b> — Choose a card to inspect its abilities, or select a fighter to preview retreat.</div>
 <div class="growth-controls"><button class="reset" id="grow">Advance round</button><button class="reset" id="strike">Test strike</button><span>Round <b id="round-count">0</b> · 2 GP per stage</span></div><div class="bottom"><div class="hint" id="hint" aria-live="polite">Formation and card layout demo.</div><button class="reset" id="reset">Reset</button><button class="end" disabled title="Combat rules are not implemented">End Turn</button></div>
-<details class="collection" open><summary>Card Collection · 45 forms and cards</summary><p class="note">Browse each growth stage. Only baby forms can enter the attack lineup; older forms grow during play.</p><div class="stage-tabs" id="stage-tabs" aria-label="Collection stage"></div><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
+<details class="collection" open><summary>Card Collection · 49 forms and cards</summary><p class="note">Browse each growth stage. Only baby forms can enter the attack lineup; older forms grow during play.</p><div class="stage-tabs" id="stage-tabs" aria-label="Collection stage"></div><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
 </div></div>
 <script>
 'use strict';
@@ -132,6 +135,10 @@ const cards={
  charm:{"name":"Growth Charm","cost":2,"desc":"An immature ally gains 1 GP each round for two rounds. Cannot bypass Dark Witch.","short":"+1 GP · 2 rounds","glow":"#53814d","polarity":"positive","duration":2,"kind":"Attachment","art":"potion"},
  plagueseal:{"name":"Plague Seal","cost":3,"desc":"Block natural growth for two rounds, deal 5 damage each round, remove 1 current GP on equip.","short":"Block GP · 5 DMG/round","glow":"#635e39","polarity":"negative","duration":2,"kind":"Attachment","art":"potion"},
  chain:{"name":"Rotten Chain","cost":2,"desc":"Prevent enemy retreat for two rounds.","short":"No retreat · 2 rounds","glow":"#6b4d65","polarity":"negative","duration":2,"kind":"Attachment","art":"potion"},
+ flamesword:{"name":"Flame Sword","cost":3,"desc":"Add 10 attack for the next two damaging direct strikes.","short":"+10 ATK · 2 hits","glow":"#9b4e29","duration":2,"polarity":"positive","kind":"Attachment","art":"potion"},
+ venomclaw:{"name":"Venom Claw","cost":2,"desc":"Next damaging direct strike poisons its target for two rounds, dealing 5 damage each round. Does not stack.","short":"Poison · 5 DMG/round","glow":"#567c43","duration":1,"polarity":"positive","kind":"Attachment","art":"potion"},
+ frostspear:{"name":"Frost Spear","cost":2,"desc":"Next damaging direct strike gains 5 attack and prevents target retreat for one round.","short":"+5 ATK · No retreat","glow":"#427994","duration":1,"polarity":"positive","kind":"Attachment","art":"potion"},
+ furyamulet:{"name":"Fury Amulet","cost":2,"desc":"Increase attack by 25% for two rounds.","short":"+25% ATK · 2 rounds","glow":"#9b5438","duration":2,"polarity":"positive","kind":"Attachment","art":"potion"},
  potion:{name:'Swift Escape',kind:'Support',cost:1,art:'potion',glow:'#386e58',desc:'Reaction card · Move a fighter from Attack into its matching empty Retreat slot.'},
  trap:{name:'Thorn Snare',kind:'Trap',cost:2,art:'thorn',glow:'#634e76',desc:'Hidden trap · Roots impede movement when triggered.'},
  storm:{name:'Thunderstorm',kind:'Weather',cost:2,art:'storm',glow:'#416c83',desc:'Shared weather card · Preview changes the Weather slot only.'}
@@ -163,12 +170,14 @@ function fighterKey(c){return Object.keys(artPositions).find(key=>cards[key]===c
 const supportKeys=['milk','butcher','druid','goldapple','alchemist','fairy','doctor','witch','curseapple','parasite','frozen','plague'];
 const specialKeys=supportKeys.slice(2);
 const supportArt=Object.fromEntries(specialKeys.map((k,i)=>[k,{x:i%5*25,y:Math.floor(i/5)*100}]));
-const attachmentKeys=["mirror","shield","stoneskin","charm","plagueseal","chain"];
-const attachmentArt=Object.fromEntries(attachmentKeys.map((k,i)=>[k,{x:i%3*50,y:Math.floor(i/3)*100}]));
+const offensiveKeys=["flamesword","venomclaw","frostspear","furyamulet"];
+const attachmentKeys=["mirror","shield","stoneskin","charm","plagueseal","chain",...offensiveKeys];
+const offensiveArt=Object.fromEntries(offensiveKeys.map((k,i)=>[k,{x:i%2*100,y:Math.floor(i/2)*100}]));
+const attachmentArt=Object.fromEntries(attachmentKeys.slice(0,6).map((k,i)=>[k,{x:i%3*50,y:Math.floor(i/3)*100}]));
 const initialHand=['dragon','potion','fire','ice','trap','milk','butcher','storm',...specialKeys,...attachmentKeys];
 let hand=[],energy=0,discard=0,round=0,freeze=0,parasiteTarget=null,strikeMode=false,strikeSource=null;
 const progress=new WeakMap(),states=new WeakMap();
-const freshState=()=>({damage:0,guard:0,witch:0,plague:0,weak:0,poison:0,curse:0,parasite:null,positive:null,negative:null});
+const freshState=()=>({damage:0,guard:0,witch:0,plague:0,weak:0,poison:0,frost:0,curse:0,parasite:null,positive:null,negative:null});
 const rows=['attack','support','retreat'];
 function stateRows(b){if(!states.has(b))states.set(b,Object.fromEntries(rows.map(row=>[row,Array.from({length:3},freshState)])));return states.get(b)}
 function stateAt(b,row,i){return stateRows(b)[row][i]}
@@ -201,7 +210,7 @@ function useGrowthCard(k,b,row,i){
  case 'goldapple': if(s.witch&&!s.damage){hint('Growth is blocked.');return}gain(b,row,i,2);heal(b,row,i,20);break;
  case 'alchemist': if(s.witch||s.weak){hint('Growth blocked or Alchemist already active.');return}gain(b,row,i,1);s.weak=1;break;
  case 'fairy': if(s.guard){hint('Protection is already active.');return}s.guard=2;break;
- case 'doctor': s.witch=s.plague=s.poison=s.curse=0;s.parasite=null;release(s,'negative');heal(b,row,i,20);gain(b,row,i,1);break;
+ case 'doctor': s.witch=s.plague=s.poison=s.frost=s.curse=0;s.parasite=null;release(s,'negative');heal(b,row,i,20);gain(b,row,i,1);break;
  case 'witch': if(s.witch){hint('Growth is already blocked.');return}s.witch=1;break;
  case 'curseapple': if(!pointsFor(b)[row][i]){hint('No current GP to remove.');return}pointsFor(b)[row][i]--;break;
  case 'parasite': if(s.parasite){hint('A parasite is already attached.');return}parasiteTarget=s;hint('Now choose your friendly immature recipient.');return;
@@ -222,13 +231,19 @@ function equip(k,b,row,i){
  energy-=c.cost;hand.splice(hand.indexOf(k),1);selectedCard=null;selected=null;parasiteTarget=null;render();inspectUnit(b,row,i);hint(c.name+' attached.')
 }
 function effectiveDefense(b,row,i){return cards[b[row][i]].def*(stateAt(b,row,i).positive?.key==='stoneskin'?2:1)}
-function effectiveAttack(b,row,i){const c=cards[b[row][i]],s=stateAt(b,row,i);return s.weak?Math.round(c.atk*.75):c.atk}
+function attackValue(c,s){const k=s.positive?.key;return Math.round((c.atk+(k==='flamesword'?10:k==='frostspear'?5:0))*(k==='furyamulet'?1.25:1)*(s.weak?.75:1))}
+function effectiveAttack(b,row,i){return attackValue(cards[b[row][i]],stateAt(b,row,i))}
 function directStrike(a,ar,ai,b,br,bi){
  if(a===b||!a[ar][ai]||!b[br][bi])return null;
- const s=stateAt(b,br,bi);
+ const s=stateAt(b,br,bi),source=stateAt(a,ar,ai),weapon=source.positive?.key;
  let damage=Math.max(0,effectiveAttack(a,ar,ai)-effectiveDefense(b,br,bi)),reflection=0;
  if(damage>0&&s.positive?.key==='shield'){damage=Math.ceil(damage/2);if(--s.positive.left===0)release(s,'positive')}
  if(damage>0&&s.positive?.key==='mirror'){reflection=Math.floor(damage/2);release(s,'positive')}
+ if(damage>0&&['flamesword','venomclaw','frostspear'].includes(weapon)){
+  if(weapon==='venomclaw'&&!s.poison)s.poison=2;
+  if(weapon==='frostspear'&&!s.frost)s.frost=1;
+  if(--source.positive.left===0)release(source,'positive');
+ }
  hurt(b,br,bi,damage);if(reflection)hurt(a,ar,ai,reflection);return {damage,reflection}
 }
 function selectStrike(b,row,i){
@@ -236,7 +251,7 @@ function selectStrike(b,row,i){
  if(b===strikeSource.b||!b[row][i]){hint('Choose an opposing creature.');return}
  const a=strikeSource,result=directStrike(a.b,a.row,a.i,b,row,i);strikeMode=false;strikeSource=null;render();if(result)hint('Test strike: '+result.damage+' damage, '+result.reflection+' reflected.')
 }
-function inspectUnit(b,row,i){const k=b[row][i];if(!k)return;inspect(k);const s=stateAt(b,row,i);$('detail').append(' Current HP '+hpAt(b,row,i)+' · DEF '+effectiveDefense(b,row,i)+'. '+['positive','negative'].filter(slot=>s[slot]).map(slot=>cards[s[slot].key].name+' ('+s[slot].left+' remaining)').join(' · '))}
+function inspectUnit(b,row,i){const k=b[row][i];if(!k)return;inspect(k);const s=stateAt(b,row,i);$('detail').append(' Current HP '+hpAt(b,row,i)+' · ATK '+effectiveAttack(b,row,i)+' · DEF '+effectiveDefense(b,row,i)+'. '+['positive','negative'].filter(slot=>s[slot]).map(slot=>cards[s[slot].key].name+' ('+s[slot].left+' remaining)').join(' · '))}
 function pointsFor(b){if(!progress.has(b))progress.set(b,{attack:[0,0,0],support:[0,0,0],retreat:[0,0,0]});return progress.get(b)}
 function gain(b,row,i,n){const key=b[row][i];if(!immature(key)||stateAt(b,row,i).witch)return false;const pts=pointsFor(b)[row];pts[i]+=n;while(pts[i]>=2&&stageOf[b[row][i]]<2){pts[i]-=2;b[row][i]=advanceCreature(b[row][i])}if(stageOf[b[row][i]]===2)pts[i]=0;return true}
 function advanceRound(){
@@ -249,8 +264,8 @@ function advanceRound(){
   grants.push(t)
  }
  for(const t of grants)gain(t.b,t.row,t.i,1);
- for(const t of all){if(!t.b[t.row][t.i])continue;const s=t.s;if(s.positive?.key==='charm')gain(t.b,t.row,t.i,1);if(s.negative?.key==='plagueseal')hurt(t.b,t.row,t.i,5);if(!t.b[t.row][t.i])continue;for(const slot of ['positive','negative'])if(s[slot]&&!['mirror','shield'].includes(s[slot].key)&&--s[slot].left===0)release(s,slot)}
- for(const t of all)for(const k of ['guard','witch','plague','weak'])t.s[k]=Math.max(0,t.s[k]-1);
+ for(const t of all){if(!t.b[t.row][t.i])continue;const s=t.s;if(s.positive?.key==='charm')gain(t.b,t.row,t.i,1);if(s.negative?.key==='plagueseal')hurt(t.b,t.row,t.i,5);if(!t.b[t.row][t.i])continue;if(s.poison){hurt(t.b,t.row,t.i,5);s.poison--}if(!t.b[t.row][t.i])continue;for(const slot of ['positive','negative'])if(s[slot]&&!['mirror','shield','flamesword','venomclaw','frostspear'].includes(s[slot].key)&&--s[slot].left===0)release(s,slot)}
+ for(const t of all)for(const k of ['guard','witch','plague','weak','frost'])t.s[k]=Math.max(0,t.s[k]-1);
  freeze=Math.max(0,freeze-1);energy=Math.min(10,energy+1);selected=null;selectedCard=null;parasiteTarget=null;render();hint('Round '+round+' — growth and temporary effects resolved.')
 }
 const $=id=>document.getElementById(id);
@@ -259,8 +274,8 @@ let formation=2,board,enemy,selected=null,selectedCard=null,traps=[null,null],we
 const empty=()=>({attack:[null,null,null],support:[null,null,null],retreat:[null,null,null]});
 function makeBoard(n){const b=empty();b.support[1]='owl';if(n===1)b.attack[1]=starter('dragon');if(n===2){b.attack[0]=starter('dragon');b.attack[2]=starter('scorpion')}if(n===3)b.attack=['dragon','wolf','scorpion'].map(starter);return b}
 function reset(n=formation){formation=n;hand=initialHand.slice();energy=6-n;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(n);enemy=empty();enemy.attack[1]=starter('wolf');enemy.support[0]='owl';enemy.support[2]=starter('scorpion');traps=[null,null];weather='Clear skies';selected=null;selectedCard=null;render();hint('Formation and card layout demo.');inspect(null)}
-function art(c){const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
-function unit(key,gp=0,s=freshState()){const c=cards[key];return '<div class="unit growth-'+(stageOf[key]??'none')+'" style="--glow:'+c.glow+'">'+art(c)+(stageName(key)?'<span class="growth-badge">'+stageName(key)+(stageOf[key]<2?' '+gp+'/2':'')+'</span>':'')+(s.guard||s.witch||s.plague||s.weak||s.parasite?'<span class="effect-badge">'+[s.guard?'Guard':'',s.witch?'Hex':'',s.plague?'Plague':'',s.weak?'ATK↓':'',s.parasite?'Parasite':''].filter(Boolean).join(' · ')+'</span>':'')+'<span class="attachments">'+['positive','negative'].filter(slot=>s[slot]).map(slot=>'<span class="equip '+slot+'" title="'+cards[s[slot].key].name+'">'+art(cards[s[slot].key])+'<span>'+s[slot].left+'</span></span>').join('')+'</span><span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+Math.max(0,c.hp-s.damage)+'</b><span>⚔ '+(s.weak?Math.round(c.atk*.75):c.atk)+'</span></div>':'')+'</div>'}
+function art(c){const ok=offensiveKeys.find(k=>cards[k]===c);if(ok){const q=offensiveArt[ok];return '<span class="offensive-art" style="--ox:'+q.x+'%;--oy:'+q.y+'%" aria-hidden="true"></span><span class="offensive-art-placeholder">'+c.name+'</span>'}const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
+function unit(key,gp=0,s=freshState()){const c=cards[key];return '<div class="unit growth-'+(stageOf[key]??'none')+'" style="--glow:'+c.glow+'">'+art(c)+(stageName(key)?'<span class="growth-badge">'+stageName(key)+(stageOf[key]<2?' '+gp+'/2':'')+'</span>':'')+(s.guard||s.witch||s.plague||s.weak||s.parasite||s.poison||s.frost?'<span class="effect-badge">'+[s.guard?'Guard':'',s.witch?'Hex':'',s.plague?'Plague':'',s.weak?'ATK↓':'',s.parasite?'Parasite':'',s.poison?'Poison':'',s.frost?'Frozen':''].filter(Boolean).join(' · ')+'</span>':'')+'<span class="attachments">'+['positive','negative'].filter(slot=>s[slot]).map(slot=>'<span class="equip '+slot+'" title="'+cards[s[slot].key].name+'">'+art(cards[s[slot].key])+'<span>'+s[slot].left+'</span></span>').join('')+'</span><span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+Math.max(0,c.hp-s.damage)+'</b><span>⚔ '+attackValue(c,s)+'</span></div>':'')+'</div>'}
 function label(t){const e=document.createElement('div');e.className='row-label';e.textContent=t;return e}
 function makeSlot(side,row,i,key){const el=document.createElement('button');el.className='slot '+row+(key?'':' empty');el.style.gridColumn=String(i+2);el.setAttribute('aria-label',(side==='own'?'Your ':'Opponent ')+row+' '+(i+1)+(key?', '+cards[key].name:', empty'));if(key)el.innerHTML=unit(key,pointsFor(side==='own'?board:enemy)[row][i],stateAt(side==='own'?board:enemy,row,i));
 if(side==='own'&&selected&&selected.row===row&&selected.i===i)el.classList.add('active');
@@ -297,7 +312,7 @@ if(selectedCard==='milk'||selectedCard==='butcher'){
  energy-=c.cost;hand.splice(hand.indexOf(support),1);discard++;selectedCard=null;selected=null;render();inspect(b[row][i]);hint(c.name+' used: +2 Growth Points.');return
 }
 if(selectedCard==='fire'||selectedCard==='ice'){if(key&&familyOf[key]==='dragon'&&row!=='retreat'){if(stageOf[key]!==2){hint('Dragon must reach adulthood before branching evolution.');return}const evolved=selectedCard;b[row][i]=evolved;selectedCard=null;selected=null;render();inspect(evolved);hint('Dragon branching evolution preview.');return}}
-if(selectedCard==='potion'&&row==='retreat'&&selected&&selected.row==='attack'&&selected.i===i&&!key&&b.attack[i]){const source=stateAt(b,'attack',i);if(source.positive?.key==='stoneskin'||source.negative?.key==='chain'){hint('Movement is blocked by an attachment.');return}b.retreat[i]=b.attack[i];b.attack[i]=null;stateRows(b).retreat[i]=stateRows(b).attack[i];stateRows(b).attack[i]=freshState();pointsFor(b).retreat[i]=pointsFor(b).attack[i];pointsFor(b).attack[i]=0;selected=null;selectedCard=null;render();hint('Fighter retreated to the matching back slot.');return}
+if(selectedCard==='potion'&&row==='retreat'&&selected&&selected.row==='attack'&&selected.i===i&&!key&&b.attack[i]){const source=stateAt(b,'attack',i);if(source.positive?.key==='stoneskin'||source.negative?.key==='chain'||source.frost){hint('Movement is blocked by an attachment.');return}b.retreat[i]=b.attack[i];b.attack[i]=null;stateRows(b).retreat[i]=stateRows(b).attack[i];stateRows(b).attack[i]=freshState();pointsFor(b).retreat[i]=pointsFor(b).attack[i];pointsFor(b).attack[i]=0;selected=null;selectedCard=null;render();hint('Fighter retreated to the matching back slot.');return}
 if(key){selected={row,i};inspectUnit(b,row,i);render();hint(row==='attack'?'Select Swift Escape, then the matching Retreat slot.':'Fighter selected.')}else{hint('Empty '+row+' slot.');}}
 document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>reset(Number(b.dataset.formation)));document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{if(b.dataset.env==='Weather'&&selectedCard==='storm'){weather='Thunderstorm';selectedCard=null;render();hint('Weather changed in preview.')}else hint(b.dataset.env+' is a shared battlefield slot.')});$('strike').onclick=()=>{strikeMode=true;strikeSource=null;selectedCard=null;selected=null;render();hint('Test only: choose a creature in either attack row.')};$('grow').onclick=()=>{strikeMode=false;strikeSource=null;advanceRound()};$('reset').onclick=()=>reset();reset(2);
 const atlas=new Image();
@@ -311,5 +326,8 @@ supportAtlas.src='./legends-support-art.webp';
 const attachmentAtlas=new Image();
 attachmentAtlas.onload=()=>{if(attachmentAtlas.naturalWidth===720&&attachmentAtlas.naturalHeight===480){document.documentElement.style.setProperty('--attachment-atlas','url("./legends-attachment-art.webp")');document.documentElement.classList.add('attachment-ready')}};
 attachmentAtlas.src='./legends-attachment-art.webp';
+const offensiveAtlas=new Image();
+offensiveAtlas.onload=()=>{if(offensiveAtlas.naturalWidth===480&&offensiveAtlas.naturalHeight===480){document.documentElement.style.setProperty('--offensive-atlas','url("./legends-offensive-art.webp")');document.documentElement.classList.add('offensive-ready')}};
+offensiveAtlas.src='./legends-offensive-art.webp';
 </script>
 </body></html>
