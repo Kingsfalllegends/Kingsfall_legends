@@ -18,7 +18,7 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 
 /* Dedicated artwork for 27 growth forms and both nutrition supports.
    9 columns × 4 rows, square 160px cells. Dynamic names/stats stay live. */
-:root{--fighter-atlas:url("./legends-art.webp")}
+:root{--fighter-atlas:url("./legends-art(1).webp")}
 .collection-grid{gap:7px;direction:ltr}
 .card-face{display:none}
 .fighter-art{display:none}
@@ -181,7 +181,7 @@ if(key){selected={row,i};inspect(key);render();hint(row==='attack'?'Select Swift
 document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>reset(Number(b.dataset.formation)));document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{if(b.dataset.env==='Weather'&&selectedCard==='storm'){weather='Thunderstorm';selectedCard=null;render();hint('Weather changed in preview.')}else hint(b.dataset.env+' is a shared battlefield slot.')});$('grow').onclick=advanceRound;$('reset').onclick=()=>reset();reset(2);
 const atlas=new Image();
 atlas.onload=()=>{if(atlas.naturalWidth===1440&&atlas.naturalHeight===640){document.documentElement.classList.add('art-ready');$('art-status').textContent='Illustrated cards loaded.'}else{$('art-status').textContent='Card artwork has unexpected dimensions.'}};
-atlas.onerror=()=>{$('art-status').textContent='Illustrated artwork unavailable. Add legends-art.webp beside index.html.'};
-atlas.src='./legends-art.webp';
+atlas.onerror=()=>{$('art-status').textContent='Illustrated artwork unavailable. Add legends-art(1).webp beside index.html.'};
+atlas.src='./legends-art(1).webp';
 </script>
 </body></html>
