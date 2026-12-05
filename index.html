@@ -161,7 +161,7 @@ const cards={
  swordsman:{"name":"Swordsman","cost":2,"hp":55,"atk":24,"def":8,"kind":"Warrior","desc":"Balanced frontline fighter; no special ability.","glow":"#84704e","art":"owl"},
  archer:{"name":"Archer","cost":2,"hp":38,"atk":22,"def":4,"kind":"Warrior","desc":"Can attack from middle and target enemy middle behind the front. Vulnerable to assassins.","glow":"#5d7540","art":"owl"},
  spearman:{"name":"Spearman","cost":2,"hp":50,"atk":20,"def":8,"kind":"Warrior","desc":"Ignores half the defense of targets with effective defense of 15 or more.","glow":"#8f774c","art":"owl"},
- berserker:{"name":"Berserker","cost":3,"hp":55,"atk":38,"def":3,"kind":"Warrior","desc":"Heavy attack; low defense makes retaliation dangerous.","glow":"#975038","art":"owl"},
+ berserker:{"name":"Berserker","cost":3,"hp":55,"atk":35,"def":3,"kind":"Warrior","desc":"Heavy attack; low defense makes retaliation dangerous.","glow":"#975038","art":"owl"},
  guardian:{"name":"Royal Guardian","cost":3,"hp":75,"atk":9,"def":18,"kind":"Guardian","desc":"In front, intercepts one attack on a middle ally per round, except Shadow Assassin.","glow":"#9b8754","art":"owl"},
  battlemage:{"name":"Battle Mage","cost":3,"hp":40,"atk":24,"def":5,"kind":"Warrior","desc":"Can attack from middle. Choose point or a 65% area strike across up to three cells.","glow":"#64518b","art":"owl"},
  assassin:{"name":"Shadow Assassin","cost":3,"hp":38,"atk":29,"def":4,"kind":"Warrior","desc":"Can strike enemy middle through front and bypass Guardian interception. Cannot target rear.","glow":"#42364f","art":"owl"},
@@ -284,17 +284,17 @@ const ritualDefs=[
  ['shadowrebirth','Shadow Rebirth',3,'support',1,'Sacrifice a warrior of equal or higher cost; revive a fallen warrior at half HP in an empty rear cell, once per warrior.'],
  ['lastoffering','Last Offering',3,'attack',2,'Sacrifice two ready warriors outside the rear, at least one adjacent to the ritual; an adjacent ready hero in front or middle gains a special point or four-cell area strike this round.'],
  ['veiledreprisal','Veiled Reprisal',2,'reaction',0,'Cancel an adjacent friendly frontline point strike and reflect half the incoming damage, capped at 20. Tracking, area, ambush and siege bypass it.'],
- ['phantomwarrior','Phantom Warrior',1,'support',0,'A false Swordsman in your own front row. Cannot fight, move, hold resolve or contribute army score; vanishes on damage. Expires after four usable rounds.'],
- ['hiddenreserve','Hidden Reserve',2,'reaction',0,'Before a strike on an adjacent original frontline warrior, commit a low-cost warrior from hand. If the defender dies, recruit the reserve in that cell for its normal cost. If the defender survives, the ritual is still spent.'],
- ['illusionswap','Illusion Swap',2,'reaction',0,'Swap two adjacent friendly ordinary warriors in your own front row after a point strike is declared. The attack hits the original cell; both warriors spend their actions.'],
+ ['phantomwarrior','Phantom Warrior',1,'support',0,'A false Swordsman in your own front row. Cannot fight, move, hold resolve or contribute army score; vanishes on damage. Refund 1 energy if still concealed when hit. Expires after four usable rounds.'],
+ ['hiddenreserve','Hidden Reserve',2,'reaction',0,'Before a strike on an adjacent original frontline warrior, commit a low-cost warrior from hand. If the defender dies, recruit the reserve in that cell for 1 less energy (minimum 1). If the defender survives, the ritual is still spent.'],
+ ['illusionswap','Illusion Swap',2,'reaction',0,'Swap two adjacent friendly ordinary warriors in your own front row after a point strike is declared. The attack hits the original cell; both warriors spend their actions. Refund 1 energy on the successful swap.'],
  ['falseritual','False Ritual',2,'support',0,'Decoy; looks like Healing Potion. Refund 1 energy once when successfully investigated or destroyed by the opponent.'],
  ['falseorders','False Orders',3,'support',0,'Decoy; looks like Vitality. Refund 1 energy once when successfully investigated or destroyed by the opponent.']
 ];
 const RITUAL_WINDOW=4;
 const ritualKeys=ritualDefs.map(d=>d[0]),ritualActions=['spy','counterintelligence','falseweakness'],stationaryKeys=[...boostKeys,...ritualKeys];
 for(const [k,name,cost,ritualMode,count,desc] of ritualDefs)cards[k]={name,cost,kind:'Dark Ritual',hp:24,atk:0,def:4,ritualMode,count,cover:cost===2?'healingpotion':'vitality',glow:'#795073',short:desc,desc:desc+' Place in middle during Support; hidden as a real boost until scouted or activated. Ready next round; expires after four usable rounds. Maximum one ritual or decoy.'};
-Object.assign(cards.phantomwarrior,{hp:1,def:0,cover:'swordsman',desc:'Place in an empty owned original frontline cell during Support. Appears as a Swordsman to the opponent until investigated. Cannot move, attack, be sacrificed, hold resolve or count toward army score. Any damaging hit removes it. Expires after four usable rounds; counts toward the one concealed field card limit.'});
-cards.falseweakness={name:'False Weakness',cost:2,kind:'Deception',glow:'#795073',short:'Conceal a warrior’s true defense',desc:'During Support choose a friendly frontline warrior. Opponent sees 8 less DEF until revealed by Spy or expiry. On a declared point strike, reveal and add 12 DEF for that hit only, using the single defensive reaction. Lasts through the next three rounds; area, tracking, siege and ambush bypass the reaction.'};
+Object.assign(cards.phantomwarrior,{hp:1,def:0,cover:'swordsman',desc:'Place in an empty owned original frontline cell during Support. Appears as a Swordsman to the opponent until investigated. Cannot move, attack, be sacrificed, hold resolve or count toward army score. Any damaging hit removes it. If still concealed, refund 1 energy once. Expires after four usable rounds; counts toward the one concealed field card limit.'});
+cards.falseweakness={name:'False Weakness',cost:2,kind:'Deception',glow:'#795073',short:'Conceal a warrior’s true defense',desc:'During Support choose a friendly frontline warrior. Opponent sees 8 less DEF until revealed by Spy or expiry. On a declared point strike, reveal and add 15 DEF for that hit only, using the single defensive reaction. Lasts through the next three rounds; area, tracking, siege and ambush bypass the reaction.'};
 cards.spy={name:'Spy',cost:1,kind:'Deception',glow:'#557b80',short:'Investigate a support card',desc:'Use a ready friendly warrior action to inspect an opposing middle boost or concealed ritual, or a frontline ordinary warrior or illusion. The card and energy are spent even if the target is harmless or counter-intelligence blocks the search.'};
 cards.counterintelligence={name:'Counter Intelligence',cost:2,kind:'Deception',glow:'#686e96',short:'Block one investigation',desc:'Secretly prepare during Support. Blocks the next Spy through the next two rounds; the opposing Spy still spends its action and energy.'};
 let ritualUsed=new WeakMap(),spyUsed=new WeakMap(),counterIntel=new WeakMap(),deadWarriors=new WeakMap(),revivedWarriors=new WeakMap(),ritualDraft=[],ritualLog='';
@@ -353,7 +353,7 @@ function deceptionOptions(p=pendingStrike){
  for(const t of positions(b)){if(t.row!=='support'||!['veiledreprisal','hiddenreserve','illusionswap'].includes(t.key)||t.s.acted||movementBlocked(t.s)||t.s.sabotaged||round<=t.s.ritualRound||round>t.s.ritualRound+RITUAL_WINDOW)continue;
  for(const i of p.cells){const k=b.attack[i];if(!k||stationaryKeys.includes(k)||!ritualAdjacent(b,t.i,{row:'attack',i}))continue;
  if(point&&t.key==='veiledreprisal')options.push({k:t.key,from:t.i,to:i});
- if(t.key==='hiddenreserve'&&warriorKeys.includes(k)&&i<frontSize(b)&&cellOwner({origin:b,row:'attack',i})===b)for(const card of pool.filter(x=>lowCostWarrior(x)&&sideEnergy(b)>=recruitCost(b,x)))options.push({k:t.key,from:t.i,to:i,card});
+ if(t.key==='hiddenreserve'&&warriorKeys.includes(k)&&i<frontSize(b)&&cellOwner({origin:b,row:'attack',i})===b)for(const card of pool.filter(x=>lowCostWarrior(x)&&sideEnergy(b)>=Math.max(1,recruitCost(b,x)-1)))options.push({k:t.key,from:t.i,to:i,card});
  if(point&&t.key==='illusionswap'&&warriorKeys.includes(k)&&i<frontSize(b)&&!movementBlocked(stateAt(b,'attack',i)))for(const j of [i-1,i+1])if(j>=0&&j<frontSize(b)&&cellOwner({origin:b,row:'attack',j})===b&&warriorKeys.includes(b.attack[j])&&!movementBlocked(stateAt(b,'attack',j)))options.push({k:t.key,from:t.i,to:i,other:j});
  }}
  return options
@@ -367,6 +367,7 @@ function reactDeception(opt){
  if(k==='veiledreprisal')p.reprisal=to;
  if(k==='hiddenreserve')p.reserve={to,card,original:stateAt(b,'attack',to)};
  if(k==='illusionswap'){
+ gainDeceptionEnergy(b,1);
  const a=stateAt(b,'attack',to),z=stateAt(b,'attack',other),c1=physicalCell(b,'attack',to),c2=physicalCell(b,'attack',other);
  noteAmbushDeparture(b,c1,a);noteAmbushDeparture(b,c2,z);
  [b.attack[to],b.attack[other]]=[b.attack[other],b.attack[to]];
@@ -377,7 +378,7 @@ function reactDeception(opt){
 }
 function finishHiddenReserve(p){
  if(!p.reserve)return false;const {to,card,original}=p.reserve,b=p.b,pool=b===board?hand:enemyHand;
- if(b.attack[to]||stateAt(b,'attack',to)===original||to>=frontSize(b)||cellOwner({origin:b,row:'attack',i:to})!==b||!pool.includes(card)||!lowCostWarrior(card)||!spend(b,recruitCost(b,card)))return false;
+ if(b.attack[to]||stateAt(b,'attack',to)===original||to>=frontSize(b)||cellOwner({origin:b,row:'attack',i:to})!==b||!pool.includes(card)||!lowCostWarrior(card)||!spend(b,Math.max(1,recruitCost(b,card)-1)))return false;
  pool.splice(pool.indexOf(card),1);b.attack[to]=card;const s=freshState();s.acted=true;stateRows(b).attack[to]=s;pointsFor(b).attack[to]=0;ritualLog='Hidden Reserve deployed '+cards[card].name+'.';return true
 }
 function playIntel(b,k,actor=null,target=null){
@@ -397,7 +398,7 @@ let fields={},fieldUsed=new WeakMap(),enemyFieldHand=[];
 const cardCatalog=['potion',...evolutionCardKeys,'milk','butcher',...fieldKeys,...specialKeys,...attachmentKeys,...trapKeys,...recruitKeys,...tacticKeys,...siegeSupportKeys,...fusionCards,...fusionCounters,...boostKeys,...ritualKeys,...ritualActions];
 // Card identity pass: descriptions reflect actual effects and their limits.
 const identityNotes={
- swordsman:'Formation fighter: +3 ATK while adjacent to a friendly ordinary warrior in the same row. No bonus when isolated.',
+ swordsman:'Formation fighter: +2 ATK while adjacent to a friendly ordinary warrior in the same row. No bonus when isolated.',
  scorpion:'A damaging primary strike applies poison for one round (5 damage). Cleansing removes poison; Royal Scorpion applies it for two rounds.',
  cobra:'A damaging primary strike weakens the target by 25% ATK through the next round. No stacking; Doctor cleanses it.',
  spider:'A damaging primary strike roots the target until round end. Spider Queen extends the root through the next round. Fire Dragon deals extra damage.',
@@ -411,7 +412,7 @@ const identityNotes={
  celestialdragon:'Choose point, tracking or a 60% area strike across up to four cells. +6 ATK in storm; middle strikes. Golems reduce its damage by 12; Ballista deals +12.',
  crystaldragon:'Reduces incoming normal strike damage by 6; piercing bypasses reduction. Moving costs extra energy.',
  spy:'Investigate an opposing middle support or a frontline ordinary warrior or illusion by spending a ready friendly warrior action. Counter Intelligence blocks one investigation.',
- falseweakness:'Conceal 8 DEF on a friendly frontline warrior until Spy reveals it or the effect expires. Reveal on an incoming point strike for +12 DEF for that hit only. Uses one reaction; tracking, area, ambush and siege bypass it.'
+ falseweakness:'Conceal 8 DEF on a friendly frontline warrior until Spy reveals it or the effect expires. Reveal on an incoming point strike for +15 DEF for that hit only. Uses one reaction; tracking, area, ambush and siege bypass it.'
 };
 for(const [k,desc] of Object.entries(identityNotes))cards[k].desc=desc+(fusionForms.includes(k)?' One strike per round, costs 2 energy; cannot enter rear or use a retreat reaction.':'');
 for(const k of fusionCards){const target=fusionTarget[k],recipe=fusionRecipes[target];cards[k].desc='Combine '+recipe.map(x=>cards[x].name).join(' + ')+'. Both ready; at least one outside rear. Result in more forward cell, ready next round. '+cards[target].desc}
@@ -464,7 +465,7 @@ function boostName(s){return s.boost?cards[s.boost.key].name:''}
 function spendAttackBoost(s){if(s.boost?.atk){s.boost.atk=0;if(!s.boost.def&&!s.boost.hp&&!s.boost.divine)s.boost=null}}
 
 function release(s,slot){if(s[slot]){s[slot]=null;discard++}}
-function hurt(b,row,i,amount,noRevive=false){const s=stateAt(b,row,i),key=b[row][i];if(!key)return;if(key==='phantomwarrior'&&amount>0){removeUnit(b,row,i);return;}if(s.boost?.hp){const absorbed=Math.min(s.boost.hp,amount);s.boost.hp-=absorbed;amount-=absorbed;if(!s.boost.hp)s.boost=null}s.damage+=amount;if(hpAt(b,row,i)<=0){if(!noRevive&&!s.revived&&['phoenix','solarphoenix','darkphoenix','infernodragon','sunhorn','solardragon'].includes(key)){s.revived=true;s.damage=cards[key].hp-Math.ceil(cards[key].hp*(['phoenix','solarphoenix'].includes(key)?.25:.15));return}release(s,'positive');release(s,'negative');if(stationaryKeys.includes(key)){discard++;rewardDecoy(b,key,s)}if(warriorKeys.includes(key)&&!s.resurrected)deadFor(b).add(key);b[row][i]=null;pointsFor(b)[row][i]=0;stateRows(b)[row][i]=freshState()}}
+function hurt(b,row,i,amount,noRevive=false){const s=stateAt(b,row,i),key=b[row][i];if(!key)return;if(key==='phantomwarrior'&&amount>0){const fooled=!s.revealed;removeUnit(b,row,i);if(fooled)gainDeceptionEnergy(b,1);return;}if(s.boost?.hp){const absorbed=Math.min(s.boost.hp,amount);s.boost.hp-=absorbed;amount-=absorbed;if(!s.boost.hp)s.boost=null}s.damage+=amount;if(hpAt(b,row,i)<=0){if(!noRevive&&!s.revived&&['phoenix','solarphoenix','darkphoenix','infernodragon','sunhorn','solardragon'].includes(key)){s.revived=true;s.damage=cards[key].hp-Math.ceil(cards[key].hp*(['phoenix','solarphoenix'].includes(key)?.25:.15));return}release(s,'positive');release(s,'negative');if(stationaryKeys.includes(key)){discard++;rewardDecoy(b,key,s)}if(warriorKeys.includes(key)&&!s.resurrected)deadFor(b).add(key);b[row][i]=null;pointsFor(b)[row][i]=0;stateRows(b)[row][i]=freshState()}}
 function heal(b,row,i,amount){const s=stateAt(b,row,i);s.damage=Math.max(0,s.damage-Math.max(0,amount-(fieldActive('heatwave')?5:0)))}
 function naturalEligible(b,row,i){const s=stateAt(b,row,i);return immature(b[row][i])&&!s.witch&&!s.plague&&s.negative?.key!=='plagueseal'&&!freeze&&(row!=='retreat'||(!fieldActive('eclipse')&&round%2===0))}
 function pay(k){energy-=cards[k].cost;hand.splice(hand.indexOf(k),1);discard++;selectedCard=null;selected=null;parasiteTarget=null}
@@ -657,7 +658,7 @@ function fieldAttack(b,row,key){let n=0;const c=cards[key],ranged=rangedKeys.inc
 }
 function effectiveDefense(b,row,i){const s=stateAt(b,row,i);return Math.max(0,cards[b[row][i]].def*(s.positive?.key==='stoneskin'?2:1)+(s.boost?.def||0)-(s.exposed?4:0)-(s.ritualCurse?12:0)-(row!=='retreat'&&fieldActive('ruins')?5:0))}
 function attackValue(c,s){const k=s.positive?.key;return Math.round((c.atk+(k==='flamesword'?10:k==='frostspear'?5:0)+(s.rally?6:0))*(k==='furyamulet'?1.25:1)*(s.weak?.75:1)*(s.unstable?.75:1))+(s.boost?.atk||0)}
-function formationAttack(b,row,i){return b[row][i]==='swordsman'&&adjacent(b,row,i).some(j=>warriorKeys.includes(b[row][j]))?3:0}
+function formationAttack(b,row,i){return b[row][i]==='swordsman'&&adjacent(b,row,i).some(j=>warriorKeys.includes(b[row][j]))?2:0}
 function effectiveAttack(b,row,i){return Math.max(1,attackValue(cards[b[row][i]],stateAt(b,row,i))+fieldAttack(b,row,b[row][i])+formationAttack(b,row,i))}
 function sideEnergy(b){return b===board?energy:enemyEnergy}
 function spend(b,n){if(sideEnergy(b)<n)return false;if(b===board)energy-=n;else enemyEnergy-=n;return true}
@@ -797,7 +798,7 @@ function resolveStrikeCore(){
   const gi=b.attack.findIndex((k,i)=>k==='guardian'&&!stateAt(b,'attack',i).intercepted);
   if(gi>=0){br='attack';bi=gi;stateAt(b,br,bi).intercepted=true;intercepted=true}
  }
- const s=stateAt(b,br,bi),power=Math.max(1,Math.round(atk*(mode==='point'?pointPower(attacker):1))),hit=defendHit(b,br,bi,baseHit(attacker,power,b,br,bi,p.falseWeak===bi&&br==='attack'?12:0));
+ const s=stateAt(b,br,bi),power=Math.max(1,Math.round(atk*(mode==='point'?pointPower(attacker):1))),hit=defendHit(b,br,bi,baseHit(attacker,power,b,br,bi,p.falseWeak===bi&&br==='attack'?15:0));
  damage=hit.damage;reflection=hit.reflection;hurt(b,br,bi,damage,attacker==='ice');onPrimaryHit(a,ar,ai,b,br,bi,attacker,source,s,weapon,damage);
  if(reflection&&a[ar][ai])hurt(a,ar,ai,reflection);
  return {damage,reflection,splash,hits:1,intercepted}
