@@ -19,3 +19,6 @@ Each side has 5 frontline, 5 midline and 3 rear support slots. Melee attacks bef
 
 ## Six factions
 Nexus (robotics and AI) and Astral (extraterrestrial life) bring the total to 48 cards. Nexus specializes in linked attackers, repair and overclocking; Astral specializes in direct damage, gravity and Ward-piercing rifts. Both appear in the deck editor and 100-stage campaign. The previous four factions and existing saved decks remain valid.
+
+## Card design archive
+Open `catalog.html` to browse the 600 proposed cards, growth and fusion outcomes. The live combat engine is unchanged (48 active cards). The expansion is a design preview, not yet playable.

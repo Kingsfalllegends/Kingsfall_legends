@@ -21,7 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: |
           mkdir -p public
-          cp index.html style.css engine.js app.js public/
+          cp index.html style.css engine.js app.js catalog.html catalog.css catalog-ui.js cards-catalog.js public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
