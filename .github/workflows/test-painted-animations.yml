@@ -1,0 +1,81 @@
+name: Test painted combat animations
+on:
+  push:
+    paths:
+      - '.github/workflows/test-painted-animations.yml'
+      - 'arena-effects.js'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8765 >/tmp/legends-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const manifest=require('./models/sprites/manifest.json');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:393,height:873},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+            const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+            await page.goto('http://127.0.0.1:8765/',{waitUntil:'networkidle'});
+            await page.waitForFunction(()=>typeof ArenaEffects!=='undefined'&&document.querySelector('[data-cell="own-attack-0"]'));
+            const counts=await page.evaluate(async keys=>{
+              const src=document.querySelector('[data-cell="own-attack-0"]');
+              const dst=document.querySelector('[data-cell="enemy-attack-0"]');
+              const before=JSON.stringify([board,enemy,round,sideEnergy(board),sideEnergy(enemy)]);
+              const failures=[];
+              for(const key of keys){
+                ArenaEffects.animate(ArenaEffects.profile(key),[dst],1250,src,'point');
+                if(!document.querySelector('.arena-actors svg image[href$="'+key+'-body.webp"]'))failures.push(key);
+                ArenaEffects.clear();
+              }
+              return {failures,stable:before===JSON.stringify([board,enemy,round,sideEnergy(board),sideEnergy(enemy)])};
+            },Object.keys(manifest.cards));
+            assert.deepEqual(counts.failures,[],'Every registered actor must use original sprite');
+            assert.equal(counts.stable,true);
+            await page.evaluate(()=>{
+              const src=document.querySelector('[data-cell="own-attack-0"]');
+              const dst=document.querySelector('[data-cell="enemy-attack-0"]');
+              ArenaEffects.animate(ArenaEffects.profile('dragon'),[dst],1250,src,'point');
+            });
+            await page.waitForFunction(()=>document.querySelector('.arena-actors [data-joint="wing"]')?.getAttribute('transform')&&document.querySelector('.arena-actors [data-joint="jaw"]')?.getAttribute('transform'));
+            await page.waitForTimeout(300);
+            await page.screenshot({path:'/tmp/painted-dragon.png'});
+            await page.waitForFunction(()=>!document.querySelector('.arena-actors'));
+            // Integration: a legal attack from a test-only front-row dragon resolves actual combat.
+            const started=await page.evaluate(()=>{
+              round=2;board.attack[0]='dragon';stateRows(board).attack[0]=freshState();
+              if(!enemy.attack[0]){enemy.attack[0]='swordsman';stateRows(enemy).attack[0]=freshState();}
+              render();
+              const old=hpAt(enemy,'attack',0);
+              if(!beginStrike(board,'attack',0,enemy,'attack',0,'point'))return {ok:false,old};
+              window.__testStrike=presentStrike();
+              return {ok:true,old};
+            });
+            assert.equal(started.ok,true,'legal test attack');
+            await page.waitForFunction(()=>document.querySelector('.arena-actors [data-joint="jaw"]'));
+            const outcome=await page.evaluate(async()=>{const ok=await window.__testStrike;return {ok,phase:uiBattle?.phase,remaining:hpAt(enemy,'attack',0)};});
+            assert.equal(outcome.ok,true);assert.equal(outcome.phase,'result');assert.ok(outcome.remaining<started.old);
+            await page.evaluate(()=>closeBattleResult());
+            await page.selectOption('#fx-speed','reduced');
+            assert.equal(await page.evaluate(()=>{ArenaEffects.animate(ArenaEffects.profile('dragon'),[document.querySelector('[data-cell="enemy-attack-0"]')],motionTime(),document.querySelector('[data-cell="own-attack-0"]'),'point');return !!document.querySelector('.arena-actors');}),false);
+            assert.deepEqual(errors,[]);
+            console.log('PASS: '+Object.keys(manifest.cards).length+' real sprite actors, articulated dragon, legal attack and damage, reduced motion, stable game state and no page errors');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: painted-dragon-browser-preview
+          path: /tmp/painted-dragon.png
+          if-no-files-found: ignore
