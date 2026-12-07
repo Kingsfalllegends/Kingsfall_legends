@@ -81,7 +81,6 @@ header{text-align:center;padding:4px 0 8px}header .brand{color:var(--gold);font-
 .combat-panel:empty{display:none}.combat-panel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#293b2b;border:1px solid #c7a361;border-radius:8px;padding:8px;margin:6px 0;font-size:12px;color:#f0d7a1}.combat-panel .reset{font-size:11px;padding:7px}.slot.attack-target{outline:2px solid #e6a14b}
 .round-choice{padding:8px;margin:6px 0;border:1px solid #968052;border-radius:8px;background:#1a2c23;color:#f0d7a1;font-size:12px}.round-choice small{display:block;color:#b8c5b7;margin-top:3px}.hand .card:disabled{opacity:.42;filter:saturate(.6)}
 .slot.claimed-own{outline:2px solid #73b5e8;background:#284b6a}.slot.claimed-enemy{outline:2px solid #d98471;background:#713a32}.territory-flag{position:absolute;top:2px;left:2px;right:2px;font-size:7px;line-height:1.2;color:#fff4cd;background:#1a2037c9;border-radius:3px;z-index:5;pointer-events:none}.slot.target{outline:2px solid #e6d16e!important}.slot{position:relative}
-.deception-art{display:none}.deception-art-placeholder{display:grid;place-items:center;min-height:44px;font:10px system-ui;color:#e0c895;text-align:center}.deception-ready .deception-art{display:block;width:100%;aspect-ratio:1;border-radius:5px;background-image:var(--deception-atlas);background-size:500% 100%;background-position:var(--dx) 0%;background-repeat:no-repeat;flex-shrink:0}.deception-ready .deception-art-placeholder{display:none}.deception-ready .unit .deception-art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}.collection-grid .card:has(.deception-art){aspect-ratio:auto;border:1px solid #c5a15e}
 .boost-art{display:none}.boost-art-placeholder{display:grid;place-items:center;min-height:44px;font:10px system-ui;color:#e0c895;text-align:center}.boost-ready .boost-art{display:block;width:100%;aspect-ratio:1;border-radius:5px;background-image:var(--boost-atlas);background-size:400% 200%;background-position:var(--bx) var(--by);background-repeat:no-repeat;flex-shrink:0}.boost-ready .boost-art-placeholder{display:none}.boost-ready .unit .boost-art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}.collection-grid .card:has(.boost-art){aspect-ratio:auto;border:1px solid #c5a15e}
 
 /* Arena presentation only — combat rules remain in the engine. */
@@ -139,9 +138,7 @@ button:disabled,.hand .card:disabled{opacity:.48;filter:saturate(.6)}
 #last-action{margin:8px 0;padding:10px;background:#111b28;border:1px solid #9c8965;border-radius:8px;font:600 13px/1.5 system-ui;color:#ffe6b4}
 #battle-log{max-height:210px;overflow:auto;list-style:none;padding:0;margin:6px 0;font:12px/1.5 system-ui;color:#d9e1eb}#battle-log li{border-bottom:1px solid #ffffff14;padding:7px 3px}
 .setup-wrap{margin:12px 0}.setup-wrap summary,.history-wrap summary{cursor:pointer;font:700 13px system-ui;color:#e6d1a5;padding:11px;border:1px solid #837458;border-radius:8px;background:#182331}
-.fx-layer{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}.fx-flight{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff8cc;box-shadow:0 0 8px 4px #ffbd66,0 0 22px 10px #f4894d;transform:translate(-50%,-50%);animation:flight var(--fx-time) ease-in forwards}
-.fx-flight.magic{background:#f9e1ff;box-shadow:0 0 8px 4px #bb98ff,0 0 22px 10px #9273f2}.fx-flight.tracking{background:#d2f8ff;box-shadow:0 0 8px 4px #7cddfb,0 0 20px 8px #4da8e8}.fx-flight.melee{width:36px;height:8px;border-radius:50%;background:#fff5cb;box-shadow:0 0 8px #ffd080}
-@keyframes flight{from{left:var(--sx);top:var(--sy);opacity:.2}to{left:var(--ex);top:var(--ey);opacity:1}}
+.fx-layer{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .fx-number{position:absolute;transform:translate(-50%,-50%);font:900 clamp(18px,5vw,27px)/1 system-ui;color:#ffbaa8;text-shadow:0 2px 4px #000,0 0 8px #872e25;background:#0b0f1bc9;padding:5px 8px;border-radius:8px;white-space:nowrap;animation:float-hit 1s ease-out both}
 .fx-number.good{color:#bbf6c8}.fx-number.block{color:#d8bfff}.fx-number.area{color:#ffe0a4}
 @keyframes float-hit{from{transform:translate(-50%,-28%) scale(.75);opacity:0}18%{opacity:1;transform:translate(-50%,-52%) scale(1.12)}to{opacity:1;transform:translate(-50%,-72%) scale(1)}}
@@ -153,9 +150,10 @@ button:disabled,.hand .card:disabled{opacity:.48;filter:saturate(.6)}
 @keyframes vanish{0%{opacity:.86;transform:scale(1)}100%{opacity:0;transform:scale(.75) translateY(-8px)}}
 .fx-result{font:700 14px/1.5 system-ui;color:#ffe1ad}.fx-result strong{color:#fff}.fx-result-list{width:100%;font:13px/1.5 system-ui;color:#e0e5ec}
 @media(min-width:650px){.action-bar{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.fx-flight,.fx-number,.slot.fx-hit,.slot.fx-hit:after,.fx-ghost{animation-duration:1ms!important}.fx-number{opacity:1;transform:translate(-50%,-50%)}}
+@media(prefers-reduced-motion:reduce){.fx-number,.slot.fx-hit,.slot.fx-hit:after,.fx-ghost{animation-duration:1ms!important}.fx-number{opacity:1;transform:translate(-50%,-50%)}}
 
 </style>
+<link rel="stylesheet" href="./arena.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -182,20 +180,28 @@ button:disabled,.hand .card:disabled{opacity:.48;filter:saturate(.6)}
 <div class="shell" data-theme="wilds">
 <svg class="forest" viewBox="0 0 400 850" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="trunk"><stop stop-color="#101c13"/><stop offset=".55" stop-color="#34432b"/><stop offset="1" stop-color="#0d1810"/></linearGradient><radialGradient id="mist"><stop stop-color="#b9d88b" stop-opacity=".24"/><stop offset="1" stop-color="#a8cf8c" stop-opacity="0"/></radialGradient></defs><ellipse cx="200" cy="210" rx="190" ry="220" fill="url(#mist)"/><g fill="#203c28"><path d="M0 0H400V64Q355 110 320 60Q275 140 220 65Q170 130 120 65Q50 130 0 80Z"/><circle cx="22" cy="150" r="61"/><circle cx="375" cy="225" r="70"/><circle cx="12" cy="620" r="70"/><circle cx="395" cy="720" r="76"/></g><g fill="url(#trunk)"><path d="M3 0L42 0 29 145 38 300 18 432 44 620 23 850H0Z"/><path d="M400 0H362L378 122 355 281 380 441 360 620 390 850H400Z"/><path d="M20 147L105 68 135 0H112L81 62 18 108M380 200L304 104 278 0H299L331 91 385 164M14 640L82 688 126 795 110 850H83L95 795 58 710 0 685M384 650L315 699 280 803 289 850H316L308 802 341 724 400 699"/></g><g stroke="#658c55" stroke-width="2" fill="none" opacity=".65"><path d="M44 0Q82 96 22 200Q-8 300 36 390M352 0Q312 123 380 210Q411 305 365 411"/></g><g fill="#d5e6a2" opacity=".7"><circle cx="58" cy="92" r="2"/><circle cx="347" cy="150" r="2"/><circle cx="43" cy="524" r="1.5"/><circle cx="360" cy="578" r="2"/><circle cx="80" cy="748" r="1.5"/></g></svg>
 <div class="content">
-<header><div class="brand">KINGSFALL LEGENDS</div><small>TACTICAL ARENA · LOCAL PREVIEW</small></header>
-<div class="player"><div class="avatar">♜</div><div><strong>Opponent</strong><small>Opponent hand <b id="opponent-hand-count">6</b> · deck <b id="opponent-deck-count">24</b></small></div><div class="stats">⚡ <b id="opponent-energy-top">4</b></div></div>
+<header class="masthead"><div class="brand"><span>TACTICAL ARENA · LOCAL PREVIEW</span>Kingsfall Legends</div><label class="theme-control"><select id="arena-theme" aria-label="Arena theme"><option value="wilds">Ancient Wilds</option><option value="ember">Ember Citadel</option><option value="astral">Astral Court</option></select></label></header>
+<div class="match-grid"><section class="battle-table" aria-label="Match board">
+<div class="player"><div class="avatar">♜</div><div><strong>Opponent</strong><small>Opponent hand <b id="opponent-hand-count">6</b> · deck <b id="opponent-deck-count">24</b></small></div><span class="round-readout">Round <b id="round-count">1</b></span><div class="stats" aria-label="Opponent energy">⚡ <b id="opponent-energy-top">4</b></div></div>
 <main class="arena" aria-label="Ancient Wilds battlefield"><div id="enemy" class="side enemy"></div><div class="environment"><button data-env="Weather"><i>☁</i>Weather<small id="weather">Clear skies</small></button><button data-env="Terrain"><i>❧</i>Terrain<small id="terrain">Ancient Wilds</small></button><button data-env="Global"><i>✧</i>Global<small id="global-field">None</small></button></div><div id="own" class="side"></div></main>
-<div class="player"><div class="avatar">♛</div><div><strong>You</strong><small>Legend Core · Formation preview</small></div><div class="stats">⚡ <b id="energy">4</b></div></div>
-<div class="hand-label"><span>HAND <b id="hand-count">6 / 8</b> · DECK <b id="draw-count">24</b></span><span>DISCARD <b id="discard-count">0</b></span></div><div class="note" id="draw-status" aria-live="polite"></div><div id="hand" class="hand"></div>
-<div class="note" id="hidden-plan-status" aria-live="polite"></div><section id="combat-panel" class="combat-panel" aria-live="polite"></section><div class="detail" id="detail" aria-live="polite"><b>Ancient Wilds</b> — Choose a card to inspect its abilities, or select a fighter to preview retreat.</div>
-<section class="round-choice"><div>Territory: <b id="territory-count">0 captured / 0 lost</b></div><div>Your round: <b id="own-round-mode">Uncommitted</b> · Opponent: <b id="enemy-round-mode">Uncommitted</b></div><small id="attack-window" aria-live="polite">Preparation: attacks unlock in round 3.</small><small>Attack or Support: the first successful action locks your choice for this round. Defensive reactions are exempt.</small></section><div class="growth-controls"><button class="reset" id="grow" hidden>Advance round</button><button class="reset" id="test-trap">Trap test</button><span>Opp. energy <b id="enemy-energy">4</b></span><span id="battle-status" aria-live="polite"></span><span>Round <b id="round-count">1</b> · 2 GP/stage · rear growth every 2 rounds · max 2 natural GP/side</span></div><div class="hint" id="hint" aria-live="polite">Choose a card or fighter to begin.</div>
+<div class="player own-hud"><div class="avatar">♛</div><div><strong>You</strong><small>Legend Core</small></div><div class="stats" aria-label="Your energy">⚡ <b id="energy">4</b></div></div>
+</section><section class="command-desk" aria-label="Your commands">
+<div class="arena-caption" id="arena-cue" role="status"></div>
+<section id="combat-panel" class="combat-panel" aria-live="polite"></section>
 <div class="action-bar" aria-label="Battle commands"><button class="reset" id="strike">⚔ Attack</button><button class="reset" id="move-action">↔ Move</button><button class="reset" id="support-action">✦ Support</button><button class="reset" id="inspect-action">◎ Inspect</button><button class="reset" id="cancel-action">✕ Cancel</button><button class="end" id="end-round">End Round</button></div>
+<div class="hint" id="hint" aria-live="polite">Choose a card or fighter to begin.</div>
+<div class="hand-label"><span>HAND <b id="hand-count">6 / 8</b> · DECK <b id="draw-count">24</b></span><span>DISCARD <b id="discard-count">0</b></span></div><div class="note" id="draw-status" aria-live="polite"></div><div id="hand" class="hand"></div>
+<div class="note" id="hidden-plan-status" aria-live="polite"></div>
+<div class="detail" id="detail" aria-live="polite"><b>Ancient Wilds</b> — Choose a card to inspect its abilities, or select a fighter to preview retreat.</div>
+</section></div>
+<section class="round-choice"><div>Territory: <b id="territory-count">0 captured / 0 lost</b></div><div>Your round: <b id="own-round-mode">Uncommitted</b> · Opponent: <b id="enemy-round-mode">Uncommitted</b></div><small id="attack-window" aria-live="polite">Preparation: attacks unlock in round 3.</small><small>Attack or Support: the first successful action locks your choice for this round. Defensive reactions are exempt.</small></section><div class="growth-controls"><button class="reset" id="grow" hidden>Advance round</button><button class="reset" id="test-trap">Trap test</button><span>Opp. energy <b id="enemy-energy">4</b></span><span id="battle-status" aria-live="polite"></span><span>2 GP/stage · rear growth every 2 rounds · max 2 natural GP/side</span></div>
 <div id="last-action" role="status">Last event: Match ready.</div><details class="history-wrap"><summary>Battle history</summary><ol id="battle-log" aria-label="Recent battle events"></ol></details>
-<div class="settings-row"><label>Arena theme<select id="arena-theme"><option value="wilds">Ancient Wilds</option><option value="ember">Ember Citadel</option><option value="astral">Astral Court</option></select></label><label>Animation speed<select id="fx-speed"><option value="normal">Normal</option><option value="fast">Fast</option><option value="reduced">Reduced motion</option></select></label></div>
+<div class="settings-row"><label>Animation speed<select id="fx-speed"><option value="normal">Normal</option><option value="fast">Fast</option><option value="reduced">Reduced motion</option></select></label></div>
 <details class="setup-wrap"><summary>Match setup &amp; deck builder</summary><section class="formation-panel" aria-label="Select formations"><strong>FORMATION · 9 slots per side</strong><div class="formation-options"><label>Your formation<select id="own-formation"></select></label><label>Opponent (test)<select id="enemy-formation"></select></label></div><div class="formation-options"><label>Your starting hero<select id="own-hero"></select></label><label>Opponent hero (test)<select id="enemy-hero"></select></label></div><div class="formation-options"><div id="own-formation-preview" class="formation-preview"></div><div id="enemy-formation-preview" class="formation-preview"></div></div><small>Front · Middle · Rear. Apply starts a new local preview.</small><button class="reset" id="apply-formation">Apply formations / New preview</button></section>
 <details class="deck-builder" id="deck-builder"><summary>DECK BUILDER · <b id="deck-count">30 / 30</b></summary><p class="note">30 different cards, in addition to your starting hero and Swordsman. Include at least 6 recruits, including 3 low-cost warriors. Evolution and Fusion require their prerequisites. Save before starting a new preview.</p><div class="deck-actions"><button class="reset" id="deck-default">Balanced deck</button><button class="reset" id="deck-assault">Assault mix</button><button class="reset" id="deck-growth">Growth mix</button><button class="reset" id="deck-deception">Deception mix</button><button class="reset" id="deck-clear">Clear draft</button><button class="reset" id="deck-save">Save &amp; start</button></div><div id="deck-status" role="status" aria-live="polite"></div><label class="deck-filter">Filter cards <select id="deck-category"></select></label><div id="deck-chosen" class="deck-chosen"></div><div id="deck-catalog" class="deck-catalog"></div></details><button class="reset" id="reset">Reset local preview</button></details>
 <details class="collection" open><summary>Card Collection · 186 forms and cards</summary><p class="note">Browse each growth stage. Heroes start in the rear as babies and advance one row at a time. Ordinary units may strike from the middle only on the round after retreating from the front, at 75% power. Ranged and siege units retain their usual middle attacks. The rear is protected from ordinary strikes; eligible siege units can reach it. Cards and traps may still affect eligible targets.</p><div class="stage-tabs" id="stage-tabs" aria-label="Collection stage"></div><p class="collection-art-status" id="art-status" role="status">Illustrated cards are loading…</p><div class="collection-grid" id="collection"></div><div class="collection-detail" id="collection-detail" aria-live="polite"></div><div class="lineup" id="lineup"></div></details><div class="preview">LOCAL UI PROTOTYPE · NO ONLINE MATCH OR SAVED PROGRESS</div>
 </div></div>
+<script src="./arena-effects.js"></script>
 <script>
 'use strict';
 const cards={
@@ -381,7 +387,7 @@ function placeRitual(b,k,row,i){
  const expected=k==='phantomwarrior'?'attack':'support';
  if(!ritualKeys.includes(k)||!modeAllowed(b,'support')||row!==expected||!Number.isInteger(i)||i<0||i>=physicalSize(b,row)||cellOwner({origin:b,row,i})!==b||b[row][i]||positions(b).some(t=>ritualKeys.includes(t.key)))return false;
  const pool=b===board?hand:enemyHand;if(!readyCard(b,k,pool))return false;
- consume(b,k,pool,false);b[row][i]=k;const s=freshState();s.acted=true;s.ritualRound=round;stateRows(b)[row][i]=s;pointsFor(b)[row][i]=0;return true
+ consume(b,k,pool,false);b[row][i]=k;const s=freshState();s.acted=true;s.ritualRound=round;stateRows(b)[row][i]=s;pointsFor(b)[row][i]=0;cardCue(ritualPublicKey(b,row,i),'deployed',[{b,row,i}]);return true
 }
 function removeUnit(b,row,i){const s=stateAt(b,row,i);release(s,'positive');release(s,'negative');b[row][i]=null;stateRows(b)[row][i]=freshState();pointsFor(b)[row][i]=0;discard++}
 function ritualAdjacent(b,i,t){return stepAdjacent(physicalCell(b,'support',i),physicalCell(b,t.row,t.i))}
@@ -409,7 +415,7 @@ function activateRitual(b,i,victims,target){
  if(k==='shadowrebirth'){b.retreat[t.i]=t.key;const s=freshState();s.damage=cards[t.key].hp-Math.ceil(cards[t.key].hp/2);s.acted=true;s.resurrected=true;stateRows(b).retreat[t.i]=s;pointsFor(b).retreat[t.i]=0;revivedFor(b).add(t.key);deadFor(b).delete(t.key)}
  if(k==='lastoffering')stateAt(b,t.row,t.i).ritualStrike=round;
  if(k==='soulburst')pendingStrike={a:b,b:o,ar:'support',ai:i,br:t.row,bi:t.i,mode:'soulburst',attacker:k,source:null,target:stateAt(o,t.row,t.i),atk:22,cells:areaCells(o,t.row,t.i,3),reacted:false};
- return true
+ cardCue(k,'revealed',[t],null,{b,row:'support',i});return true
 }
 let deceptionDrawRound=new WeakMap(),brokenRefund=new WeakMap();
 function deceptionDraw(b){
@@ -428,7 +434,7 @@ function falseWeaknessActive(s){return s.falseWeakUntil>=round}
 function setFalseWeakness(b,t){
  const pool=b===board?hand:enemyHand;if(!t||t.b!==b||t.row!=='attack'||!warriorKeys.includes(b.attack[t.i])||!readyCard(b,'falseweakness',pool))return false;
  const s=stateAt(b,'attack',t.i);if(falseWeaknessActive(s)||positions(b).some(x=>falseWeaknessActive(x.s)))return false;
- consume(b,'falseweakness',pool);s.falseWeakUntil=round+3;s.revealed=false;return true
+ consume(b,'falseweakness',pool);s.falseWeakUntil=round+3;s.revealed=false;cardCue(b===board?'falseweakness':null,b===board?'prepared':'Plan prepared',b===board?[t]:[],'veil');return true
 }
 function deceptionOptions(p=pendingStrike){
  if(!p||p.reacted||!attacksUnlocked()||p.br!=='attack'||!p.source||siegeKeys.includes(p.attacker)||!['point','tracking','area'].includes(p.mode))return [];
@@ -461,7 +467,7 @@ function reactDeception(opt){
  [stateRows(b).attack[to],stateRows(b).attack[other]]=[z,a];
  const gp=pointsFor(b).attack;[gp[to],gp[other]]=[gp[other],gp[to]];a.acted=z.acted=true;a.retreatStrikeRound=z.retreatStrikeRound=-1;
  }}
- p.reacted=true;ritualLog=cards[k].name+' revealed.';return true
+ p.reacted=true;ritualLog=cards[k].name+' revealed.';cardCue(k,'revealed',[{b,row:'attack',i:to},...(other==null?[]:[{b,row:'attack',i:other}])]);return true
 }
 function finishHiddenReserve(p){
  if(!p.reserve)return false;const {to,card,original}=p.reserve,b=p.b,pool=b===board?hand:enemyHand;
@@ -471,10 +477,10 @@ function finishHiddenReserve(p){
 function playIntel(b,k,actor=null,target=null){
  const pool=b===board?hand:enemyHand,o=opponentOf(b);if(!ritualActions.includes(k)||!readyCard(b,k,pool))return false;
  if(k==='falseweakness')return setFalseWeakness(b,target);
- if(k==='counterintelligence'){if((counterIntel.get(b)??-1)>=round)return false;consume(b,k,pool,false);counterIntel.set(b,round+2);return true}
+ if(k==='counterintelligence'){if((counterIntel.get(b)??-1)>=round)return false;consume(b,k,pool,false);cardCue(b===board?k:null,b===board?'prepared':'Plan prepared',[],'veil');counterIntel.set(b,round+2);return true}
  if(spyUsed.get(b)===round||!actor||actor.b!==b||!['attack','support'].includes(actor.row)||!warriorKeys.includes(b[actor.row]?.[actor.i])||stateAt(b,actor.row,actor.i).acted||movementBlocked(stateAt(b,actor.row,actor.i))||!target||target.b!==o||!((target.row==='support'&&stationaryKeys.includes(o.support[target.i]))||(target.row==='attack'&&(warriorKeys.includes(o.attack[target.i])||o.attack[target.i]==='phantomwarrior')))||stateAt(o,target.row,target.i).revealed)return false;
  consume(b,k,pool);stateAt(b,actor.row,actor.i).acted=true;spyUsed.set(b,round);
- if((counterIntel.get(o)??-1)>=round){counterIntel.delete(o);discard++;ritualLog='Spy blocked by Counter Intelligence.';return true}
+ cardCue(k,'investigated',[actor,target]);if((counterIntel.get(o)??-1)>=round){counterIntel.delete(o);discard++;ritualLog='Spy blocked by Counter Intelligence.';return true}
  const s=stateAt(o,target.row,target.i),key=o[target.row][target.i];s.revealed=true;rewardDecoy(o,key,s);ritualLog='Spy found: '+cards[key].name+(falseWeaknessActive(s)?' · False Weakness':'')+'.';return true
 }
 
@@ -495,7 +501,7 @@ let pendingForecast=null,hiddenPlans=new WeakMap(),falseCommands=new WeakMap(),s
 function preparePlan(b,k){
  const pool=b===board?hand:enemyHand;
  if((b!==board&&b!==enemy)||!tempoKeys.includes(k)||!modeAllowed(b,'support')||hiddenPlans.has(b)||!pool.includes(k)||!spend(b,1))return false;
- commitMode(b,'support');pool.splice(pool.indexOf(k),1);hiddenPlans.set(b,{k,ready:round+1,revealed:false});return true
+ commitMode(b,'support');pool.splice(pool.indexOf(k),1);hiddenPlans.set(b,{k,ready:round+1,revealed:false});cardCue(null,'Plan prepared',[],'veil');return true
 }
 function planCost(b,k,planned=false){return cards[k].cost-(planned?1:0)}
 function planAvailable(b,k,planned=false){
@@ -522,7 +528,7 @@ function playTempo(b,opt){
  if(q.k==='energyreserve')reserveIncome.set(b,3);
  if(q.k==='tacticalforesight')pendingForecast={b,top:pile.slice(0,3)};
  if(q.k==='patienthunter'){const s=stateAt(b,q.row,q.i);s.patientUntil=round+1;s.patientRefund=q.planned}
- ritualLog=q.k==='tacticalforesight'?'Tactical Foresight: choose your forecast.':cards[q.k].name+' activated.';return true
+ ritualLog=q.k==='tacticalforesight'?'Tactical Foresight: choose your forecast.':cards[q.k].name+' activated.';cardCue(q.k,'activated',q.row?[{b,row:q.row,i:q.i}]:[]);return true
 }
 function forecastChoices(b){return pendingForecast?.b===b?[-1,...pendingForecast.top.map((_,i)=>i)]:[]}
 function forecastView(b){return pendingForecast?.b===b?pendingForecast.top.slice():[]}
@@ -539,7 +545,7 @@ function planScoutOptions(b,k){
 function investigatePlan(b,opt){
  if(!opt)return false;const q=planScoutOptions(b,opt.k).find(t=>['k','row','i','pay'].every(k=>t[k]===opt[k]));if(!q||!spend(b,q.pay))return false;
  const o=opponentOf(b),pool=b===board?hand:enemyHand;commitMode(b,'support');pool.splice(pool.indexOf(q.k),1);discard++;stateAt(b,q.row,q.i).acted=true;spyUsed.set(b,round);
- if((counterIntel.get(o)??-1)>=round){counterIntel.delete(o);discard++;ritualLog='Hidden Plan investigation blocked.';return true}
+ cardCue(q.k,'investigated',[{b,row:q.row,i:q.i}]);if((counterIntel.get(o)??-1)>=round){counterIntel.delete(o);discard++;ritualLog='Hidden Plan investigation blocked.';return true}
  const plan=hiddenPlans.get(o);plan.revealed=true;ritualLog='Hidden Plan revealed: '+cards[plan.k].name;return true
 }
 function strikeTax(b){const command=falseCommands.get(b);return command&&round<=command.until&&(strikeCounts.get(b)||0)===2?1:0}
@@ -585,7 +591,7 @@ function hpAt(b,row,i){return baseHP(b,row,i)+(b[row][i]?(stateAt(b,row,i).boost
 function placeBoost(b,k,row,i){
  if(!boostKeys.includes(k)||!modeAllowed(b,'support')||row!=='support'||!Number.isInteger(i)||i<0||i>=b.support.length||b.support[i])return false;
  const pool=b===board?hand:enemyHand;if(!pool.includes(k)||sideEnergy(b)<cards[k].cost)return false;
- consume(b,k,pool,false);b.support[i]=k;stateRows(b).support[i]=freshState();stateAt(b,'support',i).acted=true;pointsFor(b).support[i]=0;return true
+ consume(b,k,pool,false);b.support[i]=k;stateRows(b).support[i]=freshState();stateAt(b,'support',i).acted=true;pointsFor(b).support[i]=0;cardCue(k,'deployed',[{b,row,i}]);return true
 }
 function boostTransferPlan(b,from,to,reaction=false){
  const k=b.support[from],target=b.attack[to];if(!boostKeys.includes(k)||!target||!Number.isInteger(from)||!Number.isInteger(to)||stationaryKeys.includes(target)||siegeKeys.includes(target)||boostUsed.get(b)===round)return null;
@@ -609,7 +615,7 @@ function transferBoost(b,from,to,reaction=false){
  if(!m.react)commitMode(b,m.c.transferMode);else pendingStrike.reacted=true;
  if(m.k==='healingpotion')heal(b,'attack',to,25);
  else {if(m.k==='bloodrage')m.t.damage+=15;m.t.boost=m.bonus}
- boostUsed.set(b,round);b.support[from]=null;stateRows(b).support[from]=freshState();pointsFor(b).support[from]=0;discard++;return true
+ boostUsed.set(b,round);b.support[from]=null;stateRows(b).support[from]=freshState();pointsFor(b).support[from]=0;discard++;cardCue(m.k,'transferred',[{b,row:'attack',i:to}],null,{b,row:'support',i:from});return true
 }
 function boostReactionOptions(p=pendingStrike){if(!p||p.reacted||p.br!=='attack')return [];return p.b.support.flatMap((k,i)=>boostKeys.includes(k)?p.cells.filter(j=>boostTransferPlan(p.b,i,j,true)).map(j=>({from:i,to:j,k})):[])}
 function boostName(s){return s.boost?cards[s.boost.key].name:''}
@@ -670,7 +676,7 @@ function drawCards(pile,target,n=DRAW_PER_ROUND){let count=0;while(count<n&&pile
 const cyclingKeys=new Set(['falseweakness','illusionswap','hiddenreserve','veiledreprisal','phantomwarrior','falseritual','falseorders','shadowrebirth','lastoffering','scout','fusionseal','unstablecore','dome','saboteur']);
 let cycledRound=new WeakMap();
 function canCycle(b,k){const pool=b===board?hand:enemyHand,pile=b===board?ownDraw:enemyDraw;return (b===board||b===enemy)&&!previewWinner&&!pendingStrike&&!pendingForecast&&cyclingKeys.has(k)&&pool.includes(k)&&pile.length>0&&sideEnergy(b)>=1&&cycledRound.get(b)!==round}
-function cycleCard(b,k){if(!canCycle(b,k)||!spend(b,1))return false;const pool=b===board?hand:enemyHand,pile=b===board?ownDraw:enemyDraw;pool.splice(pool.indexOf(k),1);discard++;drawCards(pile,pool,1);cycledRound.set(b,round);if(b===board)drawMessage='Cycled '+cards[k].name+' for one new card.';return true}
+function cycleCard(b,k){if(!canCycle(b,k)||!spend(b,1))return false;const pool=b===board?hand:enemyHand,pile=b===board?ownDraw:enemyDraw;pool.splice(pool.indexOf(k),1);discard++;drawCards(pile,pool,1);cycledRound.set(b,round);if(b===board)drawMessage='Cycled '+cards[k].name+' for one new card.';cardCue(b===board?k:null,'cycled',[],'stride');return true}
 const modalKeys=new Set(['falseweakness','illusionswap','hiddenreserve','scout']);
 const modalDescriptions={falseweakness:'Weaken a ready enemy frontline warrior by 25% ATK for this round (combat rounds only).',illusionswap:'Swap two adjacent ready friendly frontline warriors without movement charges; both spend their action.',hiddenreserve:'Recruit a low-cost warrior from hand into your own empty front cell for its normal cost minus 1 (minimum 1); no separate ritual fee.',scout:'Investigate an opposing middle support card using a ready warrior action; Counter Intelligence may block it.'};
 function modalOptions(b,k){
@@ -693,7 +699,7 @@ function playModal(b,opt){
  if(k==='illusionswap'){const a=stateAt(b,'attack',i),z=stateAt(b,'attack',j);noteAmbushDeparture(b,physicalCell(b,'attack',i),a);noteAmbushDeparture(b,physicalCell(b,'attack',j),z);[b.attack[i],b.attack[j]]=[b.attack[j],b.attack[i]];[stateRows(b).attack[i],stateRows(b).attack[j]]=[z,a];const gp=pointsFor(b).attack;[gp[i],gp[j]]=[gp[j],gp[i]];a.acted=z.acted=true;a.retreatStrikeRound=z.retreatStrikeRound=-1;ritualLog='Illusion Swap: repositioned two allies.'}
  if(k==='hiddenreserve'){pool.splice(pool.indexOf(card),1);b.attack[i]=card;stateRows(b).attack[i]=freshState();stateAt(b,'attack',i).acted=true;pointsFor(b).attack[i]=0;ritualLog='Hidden Reserve recruited '+cards[card].name+'.'}
  if(k==='scout'){stateAt(b,row,actor).acted=true;spyUsed.set(b,round);if((counterIntel.get(o)??-1)>=round){counterIntel.delete(o);discard++;ritualLog='Scout blocked by Counter Intelligence.'}else{const s=stateAt(o,'support',i),key=o.support[i];s.revealed=true;rewardDecoy(o,key,s);ritualLog='Scout found: '+cards[key].name+'.'}}
- return true
+ cardCue(k,'played',k==='scout'?[{b:o,row:'support',i}]:[{b:k==='falseweakness'?o:b,row:'attack',i},...(j==null?[]:[{b,row:'attack',i:j}])]);return true
 }
 function modalLabel(b,q){const o=opponentOf(b);if(q.k==='falseweakness')return 'Weaken '+cards[ritualPublicKey(o,'attack',q.i,b)].name+' (front '+(q.i+1)+')';if(q.k==='illusionswap')return 'Swap front '+(q.i+1)+' ↔ '+(q.j+1);if(q.k==='hiddenreserve')return 'Recruit '+cards[q.card].name+' → front '+(q.i+1);return 'Scout middle '+(q.i+1)+' with '+cards[b[q.row][q.actor]].name+' ('+q.row+' '+(q.actor+1)+')'}
 function startDecks(oh,eh){
@@ -740,12 +746,13 @@ function roundModeLabel(b){return !attacksUnlocked()?'Preparation (Support only)
 function readyCard(b,k,pool){return modeAllowed(b,cardMode(k))&&pool.includes(k)&&sideEnergy(b)>=cards[k].cost}
 function consume(b,k,pool,toDiscard=true){commitMode(b,cardMode(k));spend(b,cards[k].cost);pool.splice(pool.indexOf(k),1);if(toDiscard)discard++}
 function playSupport(a,k,t=null,recipient=null){
+ const effectTargets=[t,recipient].filter(Boolean);
  const o=a===board?enemy:board,pool=supportPool(a);
  if(!supportKeys.includes(k)||!readyCard(a,k,pool))return false;
  if(k==='frozen'){if(freeze)return false;freeze=1}
  else if(k==='druid'){
   const targets=positions(a).filter(t=>immature(t.key)&&!t.s.witch).sort((x,y)=>stageOf[x.key]-stageOf[y.key]||pointsFor(x.b)[x.row][x.i]-pointsFor(y.b)[y.row][y.i]).slice(0,3);
-  if(!targets.length)return false;for(const x of targets)gain(x.b,x.row,x.i,1)
+  if(!targets.length)return false;effectTargets.push(...targets);for(const x of targets)gain(x.b,x.row,x.i,1)
  }else{
   const foe=['witch','curseapple','parasite','plague'].includes(k),b=foe?o:a;
   if(!t||t.b!==b||!b[t.row]?.[t.i]||!cards[b[t.row][t.i]].hp)return false;
@@ -765,7 +772,7 @@ function playSupport(a,k,t=null,recipient=null){
    default:return false;
   }
  }
- consume(a,k,pool);return true
+ cardCue(k,'played',effectTargets);consume(a,k,pool);return true
 }
 function finishSupport(k,b,row,i){selectedCard=null;selected=null;parasiteTarget=null;render();if(b&&b[row][i])inspectUnit(b,row,i);else inspect(k);hint(cards[k].name+' used.')}
 function useGlobal(k){if(playSupport(board,k))finishSupport(k);else hint('Support unavailable: check energy, target and active effects.')}
@@ -786,13 +793,13 @@ function attachCard(a,k,t){
  if(!key||!cards[key].hp||siegeKeys.includes(key)||stationaryKeys.includes(key)||b!==(slot==='positive'?a:o))return false;
  const s=stateAt(b,row,i);if(s[slot]||(k==='charm'&&!immature(key))||(k==='plagueseal'&&s.guard))return false;
  s[slot]={key:k,left:c.duration};if(k==='plagueseal'&&immature(key))pointsFor(b)[row][i]=Math.max(0,pointsFor(b)[row][i]-1);
- consume(a,k,pool,false);return true
+ cardCue(k,'attached',[t]);consume(a,k,pool,false);return true
 }
 function equip(k,b,row,i){if(attachCard(board,k,{b,row,i})){selectedCard=null;selected=null;parasiteTarget=null;render();inspectUnit(b,row,i);hint(cards[k].name+' attached.')}else hint('Equipment unavailable: check target, slot and energy.')}
 function fieldActive(k){return fields[cards[k].kind]?.key===k}
 function fieldPool(b){return b===board?hand:enemyFieldHand}
 function fieldReady(b,k){return modeAllowed(b,'support')&&fieldKeys.includes(k)&&fieldPool(b).includes(k)&&sideEnergy(b)>=cards[k].cost&&fieldUsed.get(b)!==round&&fields[cards[k].kind]?.key!==k}
-function playField(b,k){if(!fieldReady(b,k))return false;const c=cards[k];if(fields[c.kind])discard++;consume(b,k,fieldPool(b),false);fields[c.kind]={key:k,left:c.duration};fieldUsed.set(b,round);return true}
+function playField(b,k){if(!fieldReady(b,k))return false;const c=cards[k];if(fields[c.kind])discard++;consume(b,k,fieldPool(b),false);fields[c.kind]={key:k,left:c.duration};fieldUsed.set(b,round);cardCue(k,'active',[c.kind]);return true}
 function tickFields(){for(const kind of fieldKinds){const x=fields[kind];if(x&&--x.left===0){delete fields[kind];discard++}}}
 function fieldLabel(kind){const x=fields[kind];return x?cards[x.key].name+' · '+x.left+'r':({Weather:'Clear skies',Terrain:'Ancient Wilds',Global:'None'})[kind]}
 function fusionPool(b){return b===board?hand:enemyFusionHand}
@@ -806,13 +813,13 @@ function fuse(b,k,x,y){
  ns.revived=sx.revived||sy.revived;ns.acted=true;ns.damage=cards[result].hp-Math.max(1,Math.floor(cards[result].hp*ratio));
  const curses=[sx.negative,sy.negative].filter(Boolean).sort((a,b)=>b.left-a.left);ns.negative=curses[0]||null;
  for(const s of [sx,sy]){release(s,'positive');if(s.negative===ns.negative)s.negative=null;else release(s,'negative')}
- consume(b,k,fusionPool(b));b[dest.row][dest.i]=result;b[other.row][other.i]=null;stateRows(b)[dest.row][dest.i]=ns;stateRows(b)[other.row][other.i]=freshState();pointsFor(b)[dest.row][dest.i]=0;pointsFor(b)[other.row][other.i]=0;return true
+ consume(b,k,fusionPool(b));b[dest.row][dest.i]=result;b[other.row][other.i]=null;stateRows(b)[dest.row][dest.i]=ns;stateRows(b)[other.row][other.i]=freshState();pointsFor(b)[dest.row][dest.i]=0;pointsFor(b)[other.row][other.i]=0;cardCue(result,'formed',[dest],null,other);return true
 }
 function playFusionCounter(b,k,t){
  const o=b===board?enemy:board;if(!fusionCounters.includes(k)||!fusionReady(b,k)||!t||t.b!==o||!o[t.row]?.[t.i])return false;const key=o[t.row][t.i],s=stateAt(o,t.row,t.i);
  if(k==='fusionseal'){if(![2,3].includes(stageOf[key])||s.fusionsealed)return false;s.fusionsealed=2}
  else {if(!fusionForms.includes(key)||s.unstable)return false;s.unstable=2}
- consume(b,k,fusionPool(b));return true
+ consume(b,k,fusionPool(b));cardCue(k,'cast',[t]);return true
 }
 function fusionClick(b,row,i){
  const k=selectedCard,t={b,row,i};
@@ -823,7 +830,7 @@ function fusionClick(b,row,i){
  fusionSource=null;selectedCard=null;selected=null;render();hint(cards[k].name+' used.')
 }
 function evolutionPool(b){return b===board?hand:enemyEvolutionHand}
-function evolve(b,k,row,i){const key=b[row]?.[i],s=key&&stateAt(b,row,i),pool=evolutionPool(b),target=evolutionTarget[k];if(!target||!key||stageOf[key]!==2||familyOf[key]!==evolutionFamily[target]||row==='retreat'||s.acted||s.witch||!readyCard(b,k,pool))return false;const ratio=baseHP(b,row,i)/cards[key].hp;consume(b,k,pool);b[row][i]=target;s.damage=cards[target].hp-Math.max(1,Math.floor(cards[target].hp*ratio));s.acted=true;pointsFor(b)[row][i]=0;return true}
+function evolve(b,k,row,i){const key=b[row]?.[i],s=key&&stateAt(b,row,i),pool=evolutionPool(b),target=evolutionTarget[k];if(!target||!key||stageOf[key]!==2||familyOf[key]!==evolutionFamily[target]||row==='retreat'||s.acted||s.witch||!readyCard(b,k,pool))return false;const ratio=baseHP(b,row,i)/cards[key].hp;consume(b,k,pool);b[row][i]=target;s.damage=cards[target].hp-Math.max(1,Math.floor(cards[target].hp*ratio));s.acted=true;pointsFor(b)[row][i]=0;cardCue(target,'evolved',[{b,row,i}]);return true}
 function fieldAttack(b,row,key){let n=0;const c=cards[key],ranged=rangedKeys.includes(key);
  if(fieldActive('storm')&&(['battlemage','runesmith'].includes(key)||familyOf[key]==='eagle'))n+=5;
  if(fieldActive('storm')&&key==='stormeagle')n+=4;
@@ -875,7 +882,7 @@ function legalStrike(a,ar,ai,b,br,bi,mode='point'){
 function hitDamage(atk,def){return Math.max(Math.ceil(atk*.15),atk-def)}
 function adjacent(b,row,i){const c=physicalCell(b,row,i);if(!c)return [];return [c.i-1,c.i+1].map(j=>({origin:c.origin,row:c.row,i:j})).filter(x=>validPhysical(x)&&cellOwner(x)===b&&occupiedCell(x)).map(x=>logicalCell(x,b).i)}
 function areaCells(b,row,i,count){const c=physicalCell(b,row,i);if(!c)return [];const n=physicalSize(c.origin,row),start=Math.max(0,Math.min(c.i,n-count));return Array.from({length:Math.min(count,n)},(_,j)=>({origin:c.origin,row,i:start+j})).filter(x=>cellOwner(x)===b).map(x=>logicalCell(x,b).i)}
-function braceUnit(b,row,i){const k=b[row]?.[i],s=k&&stateAt(b,row,i);if(!modeAllowed(b,'support')||!k||!attackModes(k).includes('defense')||!['attack','support'].includes(row)||s.acted||s.braced||!spend(b,1))return false;commitMode(b,'support');s.braced=2;s.acted=true;return true}
+function braceUnit(b,row,i){const k=b[row]?.[i],s=k&&stateAt(b,row,i);if(!modeAllowed(b,'support')||!k||!attackModes(k).includes('defense')||!['attack','support'].includes(row)||s.acted||s.braced||!spend(b,1))return false;commitMode(b,'support');s.braced=2;s.acted=true;cardCue(k,'in defensive stance',[{b,row,i}],'ward');return true}
 function defendHit(b,row,i,damage,allowHelper=true){
  const s=stateAt(b,row,i);let reflection=0;
  if(allowHelper&&damage>0&&(brokenUntil.get(b)??-1)>=round&&!fieldActive('openbattle')&&adjacent(b,row,i).some(j=>b[row][j]==='shieldbearer'&&!stateAt(b,row,j).aided))refundBroken(b);
@@ -944,14 +951,14 @@ function defenseOptions(p=pendingStrike){
 function reactDefense(k,i){
  const p=pendingStrike;if(!p||!defenseOptions(p).some(x=>x.k===k&&x.i===i))return false;
  const b=p.b,pool=b===board?hand:enemyHand;if(!spend(b,cards[k].cost))return false;
- stateAt(b,p.br,i).positive={key:k,left:cards[k].duration};pool.splice(pool.indexOf(k),1);p.reacted=true;return true
+ stateAt(b,p.br,i).positive={key:k,left:cards[k].duration};pool.splice(pool.indexOf(k),1);p.reacted=true;cardCue(k,'defending',[{b,row:p.br,i}]);return true
 }
 function reactEscape(from,to,toRow=null,ambush=false){
  const p=pendingStrike,opt=escapeOptions(p,ambush).find(x=>x.from===from&&x.to===to&&(!toRow||x.toRow===toRow));if(!p||!opt)return false;
  const b=p.b,pool=b===board?hand:enemyHand;
  if(ambush===true){ambushes.set(b,{unit:stateAt(b,'attack',from),cell:physicalCell(b,'attack',from),retreated:false,expires:round+1,trigger:null,spent:false})}
  if(!moveToPhysical(b,'attack',from,opt.dest,true)){if(ambush===true)ambushes.delete(b);return false}
- if(ambush===true){spend(b,cards.ambush.cost);pool.splice(pool.indexOf('ambush'),1)}else if(ambush!=='prepared'){discard++;pool.splice(pool.indexOf('potion'),1)}p.reacted=true;return true
+ if(ambush===true){spend(b,cards.ambush.cost);pool.splice(pool.indexOf('ambush'),1)}else if(ambush!=='prepared'){discard++;pool.splice(pool.indexOf('potion'),1)}cardCue(ambush?(b===board?'ambush':null):'potion',ambush&&b!==board?'Retreat':'retreated',[opt.dest],'stride',physicalCell(b,'attack',from));p.reacted=true;return true
 }
 function resolveStrike(){
  const p=pendingStrike;if(!p)return null;const result=resolveStrikeCore();if(!result)return result;
@@ -982,8 +989,8 @@ function resolveStrikeCore(){
   return {damage,reflection,splash:0,hits,intercepted,missed:!hits}
  }
  if(!b[br]?.[bi])return {damage,reflection,splash,hits,intercepted,missed:true};
- if(br==='support'&&!['assassin','spectralwolf','nightmarespider','moonwing'].includes(attacker)&&!fieldActive('openbattle')){
-  const gi=b.attack.findIndex((k,i)=>k==='guardian'&&!stateAt(b,'attack',i).intercepted);
+ {
+  const gi=interceptingGuardian(b,br,attacker);
   if(gi>=0){br='attack';bi=gi;stateAt(b,br,bi).intercepted=true;intercepted=true}
  }
  const s=stateAt(b,br,bi),power=Math.max(1,Math.round(atk*(mode==='point'?pointPower(attacker):1))),hit=defendHit(b,br,bi,baseHit(attacker,power,b,br,bi,p.falseWeak===bi&&br==='attack'?15:0));
@@ -1016,7 +1023,7 @@ function playSiegeSupport(a,k,t=null){
   if(k==='saboteur'){if(!siegeKeys.includes(key)||s.sabotaged)return false;s.sabotaged=2}
   if(k==='fortification'){if(s.fortified)return false;s.fortified=2}
  }
- consume(a,k,pool);return true
+ cardCue(k,'played',t?[t]:[{b:a,row:'retreat',i:0}]);consume(a,k,pool);return true
 }
 function finishSiege(k){selectedCard=null;selected=null;render();hint(cards[k].name+' used.')}
 function combatLocked(){if(uiBattle){hint('Finish reviewing the attack first.');return true}if(pendingForecast){hint('Resolve Tactical Foresight first.');return true}if(!pendingStrike)return false;hint('Resolve the declared attack first.');return true}
@@ -1055,20 +1062,62 @@ function requestGlobalChoice(k){uiDraft={type:'global',k};render();hint('Review 
 function cellElement(c){if(!c)return null;return typeof document.querySelector==='function'?document.querySelector('[data-cell="'+(c.origin===board?'own':'enemy')+'-'+c.row+'-'+c.i+'"]'):null}
 function battleSnapshot(){return [board,enemy].flatMap(b=>positions(b).map(t=>{const c=physicalCell(b,t.row,t.i),el=cellElement(c),vis=ritualPublicKey(b,t.row,t.i),masked=vis!==t.key;return {b,s:t.s,c,key:t.key,vis,hp:hpAt(b,t.row,t.i),masked,html:el?.innerHTML||'',rect:el?.getBoundingClientRect?.()||null,revived:t.s.revived}}))}
 function fxDelay(ms){return new Promise(ok=>setTimeout(ok,ms))}
-function motionTime(){if(fxSpeed==='reduced'||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return 0;return fxSpeed==='fast'?180:400}
+function motionTime(){if(fxSpeed==='reduced'||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return 0;return fxSpeed==='fast'?390:900}
 function fxLayer(){const arena=typeof document.querySelector==='function'?document.querySelector('.arena'):null;if(!arena)return null;let layer=arena.querySelector('.fx-layer');if(!layer){layer=document.createElement('div');layer.className='fx-layer';layer.setAttribute('aria-hidden','true');arena.append(layer)}return layer}
 function center(rect,base){return {x:rect.left-base.left+rect.width/2,y:rect.top-base.top+rect.height/2}}
-function showFlight(p){const layer=fxLayer(),from=cellElement(physicalCell(p.a,p.ar,p.ai)),to=cellElement(physicalCell(p.b,p.br,p.bi));if(!layer||!from||!to||!motionTime())return;const base=layer.getBoundingClientRect(),s=center(from.getBoundingClientRect(),base),e=center(to.getBoundingClientRect(),base),orb=document.createElement('div');orb.className='fx-flight '+(p.mode==='tracking'?'tracking':p.mode==='area'||p.mode==='ritualarea'||p.mode==='soulburst'||p.attacker==='battlemage'||familyOf[p.attacker]?'magic':rangedKeys.includes(p.attacker)||siegeKeys.includes(p.attacker)?'ranged':'melee');for(const [k,v] of Object.entries({'--sx':s.x+'px','--sy':s.y+'px','--ex':e.x+'px','--ey':e.y+'px','--fx-time':motionTime()+'ms'}))orb.style.setProperty(k,v);layer.append(orb)}
-function effectAt(c,text,type=''){const layer=fxLayer(),el=cellElement(c);if(!layer||!el)return;const pos=center(el.getBoundingClientRect(),layer.getBoundingClientRect()),num=document.createElement('span');num.className='fx-number '+type;num.textContent=text;num.style.left=pos.x+'px';num.style.top=pos.y+'px';layer.append(num);el.classList.add(type==='block'?'fx-defend':'fx-hit')}
+function interceptingGuardian(b,row,attacker) {
+ if(row!=='support'||['assassin','spectralwolf','nightmarespider','moonwing'].includes(attacker)||fieldActive('openbattle'))return -1;
+ return b.attack.findIndex((k,i)=>k==='guardian'&&!stateAt(b,'attack',i).intercepted);
+}
+function cueAnchor(target) {
+ if(!target)return null;
+ if(typeof target==='string')return document.querySelector('[data-env="'+target+'"]');
+ if(target.trap)return document.querySelector('[data-trap="'+(target.trap===board?'own':'enemy')+'-'+target.i+'"]');
+ return cellElement(target.origin?target:physicalCell(target.b,target.row,target.i));
+}
+function cardCue(key, verb, targets=[], motif=null, source=null) {
+ const serial=uiSerial;
+ queueMicrotask(()=>{
+  if(serial!==uiSerial)return;
+  const message=key?cards[key].name+' · '+verb:verb;
+  $('arena-cue').textContent=message;
+  recordBattle(message);
+  const elements=targets.map(cueAnchor).filter(Boolean);
+  if(!elements.length)elements.push(document.querySelector('.environment'));
+  const first=elements[0].getBoundingClientRect();
+  if(verb!=='grew'&&(first.bottom<0||first.top>window.innerHeight))elements[0].scrollIntoView?.({block:'center',behavior:'instant'});
+  const style=ArenaEffects.profile(key,motif), duration=motionTime(), from=cueAnchor(source);
+  ArenaEffects.animate(style,elements,duration,from);
+  if(from && duration) setTimeout(()=>{
+   if(serial===uiSerial)ArenaEffects.animate(style,targets.map(cueAnchor).filter(Boolean),motionTime()*.75);
+  },duration);
+ });
+}
+function showFlight(p) {
+ const from=cueAnchor({b:p.a,row:p.ar,i:p.ai});
+ let targets=p.cells.map(i=>({b:p.b,row:p.br,i}));
+ if(p.mode==='tracking'){
+  const tracked=aliveState(p.b,p.target);
+  if(tracked)targets=[tracked];
+ }
+ if(targets.length===1 && !['area','ritualarea','soulburst'].includes(p.mode) && !siegeKeys.includes(p.attacker)){
+  const t=targets[0], guard=t.b[t.row][t.i]?interceptingGuardian(t.b,t.row,p.attacker):-1;
+  if(guard>=0)targets=[{b:p.b,row:'attack',i:guard}];
+ }
+ $('arena-cue').textContent=cards[p.attacker].name+' · '+modeLabels[p.mode];
+ if(from)ArenaEffects.animate(ArenaEffects.profile(p.attacker),targets.map(cueAnchor).filter(Boolean),motionTime(),from,p.mode);
+}
+
+function effectAt(c,text,type=''){const layer=fxLayer(),el=cellElement(c);if(!layer||!el)return;const pos=center(el.getBoundingClientRect(),layer.getBoundingClientRect()),num=document.createElement('span');num.className='fx-number '+type;num.textContent=text;num.style.left=pos.x+'px';num.style.top=pos.y+'px';layer.append(num);el.classList.add(type==='block'?'fx-defend':type==='good'?'fx-heal':type==='miss'?'fx-miss':'fx-hit')}
 function ghostAt(entry){const layer=fxLayer(),el=cellElement(entry.c);if(!layer||!el||!entry.html||!motionTime())return;const base=layer.getBoundingClientRect(),rect=el.getBoundingClientRect(),ghost=document.createElement('div');ghost.className='fx-ghost';ghost.innerHTML=entry.html;Object.assign(ghost.style,{left:(rect.left-base.left)+'px',top:(rect.top-base.top)+'px',width:rect.width+'px',height:rect.height+'px'});layer.append(ghost)}
 function summarizeImpact(before,p,result){const details=[];for(const old of before){const now=aliveState(old.b,old.s),name=cards[old.vis].name;if(!now){details.push({c:old.c,label:old.masked?'Illusion dispelled':name+' defeated',number:old.masked?'Illusion':'Defeated',type:'block',ghost:old});continue}const after=hpAt(old.b,now.row,now.i),delta=old.hp-after;if(old.masked)continue;if(delta>0)details.push({c:physicalCell(old.b,now.row,now.i),label:name+' lost '+delta+' HP ('+after+' remaining)',number:'−'+delta,type:''});else if(delta<0)details.push({c:physicalCell(old.b,now.row,now.i),label:name+' recovered '+(-delta)+' HP',number:'+'+(-delta),type:'good'});if(!old.revived&&now.s.revived)details.push({c:physicalCell(old.b,now.row,now.i),label:name+' revived',number:'Revived',type:'good'})}
- if(result.reprisal)details.push({c:physicalCell(p.b,p.br,p.bi),label:'Veiled Reprisal blocked the strike',number:'Blocked',type:'block'});else if(result.blocked)details.push({c:physicalCell(p.b,p.br,p.bi),label:'Attack blocked',number:'Blocked',type:'block'});else if(result.missed)details.push({c:physicalCell(p.b,p.br,p.bi),label:'Attack missed',number:'Missed',type:'block'});
+ if(result.reprisal)details.push({c:physicalCell(p.b,p.br,p.bi),label:'Veiled Reprisal blocked the strike',number:'Blocked',type:'block'});else if(result.blocked)details.push({c:physicalCell(p.b,p.br,p.bi),label:'Attack blocked',number:'Blocked',type:'block'});else if(result.missed)details.push({c:physicalCell(p.b,p.br,p.bi),label:'Attack missed',number:'Missed',type:'miss'});
  if(result.reserve)details.push({c:physicalCell(p.b,'attack',p.reserve.to),label:'Hidden Reserve deployed',number:'Reserve',type:'good'});return details}
-async function presentStrike(){if(uiBattle||!pendingStrike)return false;const p=pendingStrike,serial=++uiSerial,before=battleSnapshot(),name=cards[p.attacker].name;uiBattle={phase:'flight',name};uiDraft=null;render();hint(name+' is attacking…');showFlight(p);if(motionTime())await fxDelay(motionTime());if(serial!==uiSerial||pendingStrike!==p)return false;const result=resolveStrike();if(!result){uiBattle=null;render();return false}
- const details=summarizeImpact(before,p,result);const summary=name+' · '+(result.missed?'Missed':result.blocked?'Blocked':(result.damage||0)+' damage')+(result.reflection?' · '+result.reflection+' reflected':'');
- strikeMode=false;strikeSource=null;chosenAttackMode=null;uiBattle={phase:'result',summary,details,result};render();const layer=fxLayer();if(layer)layer.replaceChildren();for(const e of details){if(e.ghost)ghostAt(e.ghost);effectAt(e.c,e.number,e.type)}
- recordBattle(summary+(details.length?' — '+details.map(x=>x.label).join('; '):'')+(result.deceptionDraw?' · drew 1 card':'')+(result.planRefund?' · refunded 1 energy':''));hint('Review the result. Tap Continue when ready.');return true}
-function closeBattleResult(){if(uiBattle?.phase!=='result')return;uiBattle=null;const layer=fxLayer();if(layer)layer.replaceChildren();render();hint('Choose your next action.')}
+async function presentStrike(){if(uiBattle||!pendingStrike)return false;const p=pendingStrike,serial=++uiSerial,before=battleSnapshot(),name=cards[p.attacker].name;uiBattle={phase:'flight',name};uiDraft=null;render();cellElement(physicalCell(p.b,p.br,p.bi))?.scrollIntoView?.({block:'nearest',behavior:'instant'});hint(name+' is attacking…');showFlight(p);if(motionTime())await fxDelay(motionTime());if(serial!==uiSerial||pendingStrike!==p)return false;const result=resolveStrike();if(!result){uiBattle=null;render();return false}
+ const details=summarizeImpact(before,p,result);const summary=name+' · '+(result.intercepted?'Intercepted · ':'')+(result.missed?'Missed':result.blocked?'Blocked':(result.damage||0)+' damage')+(result.reflection?' · '+result.reflection+' reflected':'');
+ strikeMode=false;strikeSource=null;chosenAttackMode=null;uiBattle={phase:'result',summary,details,result};render();const layer=fxLayer();if(layer)layer.replaceChildren();for(const e of details){if(e.ghost)ghostAt(e.ghost);effectAt(e.c,e.number,e.type);const el=cellElement(e.c);if(el&&e.type!=='miss')ArenaEffects.animate(ArenaEffects.profile(p.attacker,e.type==='good'?'heal':e.type==='block'&&!e.ghost?'ward':null),[el],motionTime())}
+ $('arena-cue').textContent=summary;recordBattle(summary+(details.length?' — '+details.map(x=>x.label).join('; '):'')+(result.deceptionDraw?' · drew 1 card':'')+(result.planRefund?' · refunded 1 energy':''));hint('Review the result. Tap Continue when ready.');return true}
+function closeBattleResult(){if(uiBattle?.phase!=='result')return;uiBattle=null;const layer=fxLayer();if(layer)layer.replaceChildren();ArenaEffects.clear();render();hint('Choose your next action.')}
 function selectStrike(b,row,i){
  if(combatLocked())return;
  if(!strikeSource){const k=b[row]?.[i],s=k&&stateAt(b,row,i);if(!k||stationaryKeys.includes(k)||(!canStrikeFrom(b,row,i)&&!(modeAllowed(b,'support')&&attackModes(k).includes('defense')&&['attack','support'].includes(row)&&!s.acted&&sideEnergy(b)>=1))){hint(!attacksUnlocked()?'Attacks unlock in round 3. Choose a unit eligible for defensive stance.':'Choose an available unit.');return}strikeSource={b,row,i};chosenAttackMode=null;render();hint('Select one of this unit’s actions.');return}
@@ -1085,7 +1134,7 @@ function recruit(b,row,i,k){
  if(heroKeys.includes(k)){if(row!=='retreat'||positions(b).some(t=>familyOf[t.key]===familyOf[k]||fusionRecipes[t.key]?.some(x=>familyOf[x]===familyOf[k])))return false}
  else if(siegeKeys.includes(k)){if(row!=='support'||positions(b).filter(t=>siegeKeys.includes(t.key)).length>=2||(['catapult','arcanetower'].includes(k)&&positions(b).some(t=>['catapult','arcanetower'].includes(t.key))))return false}
  else if(!['attack','support'].includes(row))return false;
- commitMode(b,'support');spend(b,cost);pool.splice(pool.indexOf(k),1);b[row][i]=k;pointsFor(b)[row][i]=0;stateRows(b)[row][i]=freshState();stateAt(b,row,i).acted=true;return true
+ commitMode(b,'support');spend(b,cost);pool.splice(pool.indexOf(k),1);b[row][i]=k;pointsFor(b)[row][i]=0;stateRows(b)[row][i]=freshState();stateAt(b,row,i).acted=true;cardCue(k,'recruited',[{b,row,i}]);return true
 }
 function armyScore(b){return positions(b).reduce((sum,t)=>sum+(stationaryKeys.includes(t.key)?0:cards[t.key].cost)*baseHP(b,t.row,t.i)/cards[t.key].hp*(t.row==='retreat'?.35:1),0)}
 function lineHeld(b){return b.attack.some(k=>k&&k!=='phantomwarrior')||b.support.some(k=>['knight','guardian','shieldbearer'].includes(k))}
@@ -1103,16 +1152,17 @@ function tacticCost(k){return cards[k].cost+(k==='fieldrotation'&&fieldActive('w
 function tacticReady(b,k){return modeAllowed(b,cardMode(k))&&tacticKeys.includes(k)&&tacticPool(b).includes(k)&&sideEnergy(b)>=tacticCost(k)}
 function playTactic(a,k,target=null,other=null){
  if(!tacticReady(a,k))return false;const o=a===board?enemy:board;
+ let effectTargets=k==='scout'?[{trap:o,i:target?.i}]:[target,other].filter(Boolean);
  const valid=(t,b)=>t&&t.b===b&&rows.includes(t.row)&&Number.isInteger(t.i)&&!!b[t.row]?.[t.i];
  switch(k){
  case 'ambush':if(!valid(target,a)||!armAmbush(a,target))return false;break;
  case 'warcry':{
   if(!valid(target,a)||target.row!=='attack')return false;
   const ids=[target.i,...adjacent(a,'attack',target.i)].filter(i=>{const s=stateAt(a,'attack',i);return !stationaryKeys.includes(a.attack[i])&&!s.acted&&!s.rally});
-  if(!ids.length)return false;for(const i of ids)stateAt(a,'attack',i).rally=2;break;
+  if(!ids.length)return false;effectTargets=ids.map(i=>({b:a,row:target.row,i}));for(const i of ids)stateAt(a,'attack',i).rally=2;break;
  }
  case 'siegesigil':{
-  if(!valid(target,o)||target.row!=='attack')return false;const ids=[target.i,...adjacent(o,'attack',target.i)];for(const i of ids)hurt(o,'attack',i,10);break;
+  if(!valid(target,o)||target.row!=='attack')return false;const ids=[target.i,...adjacent(o,'attack',target.i)];effectTargets=ids.map(i=>({b:o,row:'attack',i}));for(const i of ids)hurt(o,'attack',i,10);break;
  }
  case 'severenchantment':
   if(!valid(target,o)||target.row==='retreat'||!stateAt(o,target.row,target.i).positive)return false;release(stateAt(o,target.row,target.i),'positive');break;
@@ -1131,7 +1181,7 @@ function playTactic(a,k,target=null,other=null){
  }
  default:return false;
  }
- commitMode(a,cardMode(k));spend(a,tacticCost(k));const pool=tacticPool(a);pool.splice(pool.indexOf(k),1);if(k!=='ambush')discard++;return true
+ if(k==='ambush'&&a!==board)effectTargets=[];cardCue(k==='ambush'&&a!==board?null:k,k==='ambush'?'prepared':'played',effectTargets);commitMode(a,cardMode(k));spend(a,tacticCost(k));const pool=tacticPool(a);pool.splice(pool.indexOf(k),1);if(k!=='ambush')discard++;return true
 }
 function finishTactic(k){tacticSource=null;selectedCard=null;selected=null;render();hint(cards[k].name+' used.')}
 function tacticClick(b,row,i){
@@ -1142,7 +1192,7 @@ function tacticClick(b,row,i){
 }
 function inspectUnit(b,row,i){const k=ritualPublicKey(b,row,i);if(!k)return;inspect(k);const s=stateAt(b,row,i),masked=k!==b[row][i]&&b[row][i]==='phantomwarrior',concealed=b!==board&&!s.revealed&&falseWeaknessActive(s);$('detail').append(' Current HP '+(masked?cards[k].hp:hpAt(b,row,i))+' · ATK '+(masked?cards[k].atk:stationaryKeys.includes(k)?0:effectiveAttack(b,row,i))+' · DEF '+(masked?cards[k].def:Math.max(0,effectiveDefense(b,row,i)-(concealed?8:0)))+(s.boost?' · '+boostName(s):'')+'. '+['positive','negative'].filter(slot=>s[slot]).map(slot=>cards[s[slot].key].name+' ('+s[slot].left+' remaining)').join(' · '))}
 function pointsFor(b){if(!progress.has(b))progress.set(b,Object.fromEntries(rows.map(row=>[row,Array(b[row].length).fill(0)])));return progress.get(b)}
-function gain(b,row,i,n){const key=b[row][i];if(!immature(key)||stateAt(b,row,i).witch)return false;const pts=pointsFor(b)[row];pts[i]+=n;while(pts[i]>=2&&stageOf[b[row][i]]<2){pts[i]-=2;b[row][i]=advanceCreature(b[row][i])}if(stageOf[b[row][i]]===2)pts[i]=0;return true}
+function gain(b,row,i,n){const key=b[row][i];if(!immature(key)||stateAt(b,row,i).witch)return false;const pts=pointsFor(b)[row];pts[i]+=n;while(pts[i]>=2&&stageOf[b[row][i]]<2){pts[i]-=2;b[row][i]=advanceCreature(b[row][i])}if(stageOf[b[row][i]]===2)pts[i]=0;if(b[row][i]!==key)cardCue(b[row][i],'grew',[{b,row,i}],'bloom');return true}
 function advanceRound(){
  if(combatLocked())return;
  if(previewWinner){hint('Preview ended. Reset to start again.');return}for(const b of [board,enemy])for(const t of positions(b))t.s.survivedRound=round;round++;strikeCounts=new WeakMap();for(const b of [board,enemy]){pruneAmbush(b);if(falseCommands.get(b)?.until<round)falseCommands.delete(b);if((brokenUntil.get(b)??-1)<round){brokenUntil.delete(b);brokenRefund.delete(b)}}
@@ -1168,7 +1218,7 @@ const formations=[];for(let a=1;a<=7;a++)for(let m=1;m<=8-a;m++)formations.push(
 function validFormation(a){return Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=7)&&a.reduce((x,y)=>x+y,0)===9}
 function empty(a){if(!validFormation(a))throw Error('Invalid formation');return Object.fromEntries(rows.map((row,i)=>[row,Array(a[i]).fill(null)]))}
 function makeBoard(a,hero='dragon'){const b=empty(a);b.attack[Math.floor(b.attack.length/2)]='swordsman';b.retreat[0]=starter(hero);return b}
-function reset(n=formation,e=enemyFormation){uiSerial++;uiBattle=null;uiDraft=null;uiInspect=false;uiMove=false;battleHistory=[];$('battle-log').replaceChildren();$('last-action').textContent='Last event: Match ready.';const layer=fxLayer();if(layer)layer.replaceChildren();deceptionDrawRound=new WeakMap();brokenRefund=new WeakMap();pendingForecast=null;hiddenPlans=new WeakMap();falseCommands=new WeakMap();strikeCounts=new WeakMap();brokenUntil=new WeakMap();reserveIncome=new WeakMap();cycledRound=new WeakMap();ritualUsed=new WeakMap();spyUsed=new WeakMap();counterIntel=new WeakMap();deadWarriors=new WeakMap();revivedWarriors=new WeakMap();ritualDraft=[];ritualLog='';boostUsed=new WeakMap();ambushes=new WeakMap();roundChoices=new WeakMap();pendingStrike=null;chosenAttackMode=null;if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';startDecks(oh,eh);fusionSource=null;domeState=new WeakMap();fields={};fieldUsed=new WeakMap();tacticSource=null;energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);initTerritories();traps=[null,null];enemyTraps=[null,null];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Preparation rounds 1–2: build your army and prepare tactics. Attacks unlock in round 3. Equal 9-energy starting budget.');inspect(null);return true}
+function reset(n=formation,e=enemyFormation){uiSerial++;ArenaEffects.clear();$('arena-cue').textContent='';uiBattle=null;uiDraft=null;uiInspect=false;uiMove=false;battleHistory=[];$('battle-log').replaceChildren();$('last-action').textContent='Last event: Match ready.';const layer=fxLayer();if(layer)layer.replaceChildren();deceptionDrawRound=new WeakMap();brokenRefund=new WeakMap();pendingForecast=null;hiddenPlans=new WeakMap();falseCommands=new WeakMap();strikeCounts=new WeakMap();brokenUntil=new WeakMap();reserveIncome=new WeakMap();cycledRound=new WeakMap();ritualUsed=new WeakMap();spyUsed=new WeakMap();counterIntel=new WeakMap();deadWarriors=new WeakMap();revivedWarriors=new WeakMap();ritualDraft=[];ritualLog='';boostUsed=new WeakMap();ambushes=new WeakMap();roundChoices=new WeakMap();pendingStrike=null;chosenAttackMode=null;if(!validFormation(n)||!validFormation(e))return false;formation=n.slice();enemyFormation=e.slice();const oh=fighters.includes($('own-hero').value)?$('own-hero').value:'dragon',eh=fighters.includes($('enemy-hero').value)?$('enemy-hero').value:'dragon';startDecks(oh,eh);fusionSource=null;domeState=new WeakMap();fields={};fieldUsed=new WeakMap();tacticSource=null;energy=9-cards[starter(oh)].cost-cards.swordsman.cost;resolveOwn=resolveEnemy=3;previewWinner=null;discard=0;round=0;freeze=0;parasiteTarget=null;strikeMode=false;strikeSource=null;board=makeBoard(formation,oh);enemy=makeBoard(enemyFormation,eh);initTerritories();traps=[null,null];enemyTraps=[null,null];enemyEnergy=9-cards[starter(eh)].cost-cards.swordsman.cost;trapMode=false;trapSource=null;weather='Clear skies';selected=null;selectedCard=null;$('own-formation').value=formation.join('-');$('enemy-formation').value=enemyFormation.join('-');previewFormation('own');previewFormation('enemy');render();hint('Preparation rounds 1–2: build your army and prepare tactics. Attacks unlock in round 3. Equal 9-energy starting budget.');inspect(null);return true}
 function previewFormation(side){const a=$ (side+'-formation').value.split('-').map(Number),root=$(side+'-formation-preview');root.replaceChildren();if(!validFormation(a))return;for(const [i,n] of a.entries()){const line=document.createElement('div');line.className='formation-mini mini-'+i;for(let j=0;j<n;j++){const cell=document.createElement('span');line.append(cell)}root.append(line)}}
 function initFormationControls(){for(const side of ['own','enemy']){const hs=$(side+'-hero');for(const k of fighters){const o=document.createElement('option');o.value=k;o.textContent=cards[starter(k)].name+' · '+cards[starter(k)].cost+' energy';hs.append(o)}hs.value='dragon';const el=$(side+'-formation');for(const a of formations){const key=a.join('-'),o=document.createElement('option');o.value=key;o.textContent=key+(formationNames[key]?' · '+formationNames[key]:'');el.append(o)}el.onchange=()=>previewFormation(side)}$('apply-formation').onclick=()=>{if(combatLocked())return;reset($('own-formation').value.split('-').map(Number),$('enemy-formation').value.split('-').map(Number))}}
 let territories=new WeakMap(),ambushes=new WeakMap();
@@ -1247,12 +1297,12 @@ function moveToPhysical(b,fromRow,from,dest,reaction=false){
  b[t.row][t.i]=m.k;stateRows(b)[t.row][t.i]=m.s;pointsFor(b)[t.row][t.i]=gp;m.s.acted=true;m.s.retreatStrikeRound=fromRow==='attack'&&t.row==='support'?round+1:-1;
  if(m.actualReaction)territories.get(m.src.origin)[m.src.i]=opponentOf(b);
  noteAmbushDeparture(b,m.src,m.s);noteAmbushRetreat(b,m);noteAmbushEntry(b,dest,m.s);
- if(dest.origin!==b&&dest.row==='attack'){const slot=dest.i<physicalSize(dest.origin,'attack')/2?0:1;enterTrap(b,t.row,t.i,dest.origin,slot,true)}
+ if(!reaction)cardCue(ritualPublicKey(b,t.row,t.i),'moved',[dest],'stride',m.src);if(dest.origin!==b&&dest.row==='attack'){const slot=dest.i<physicalSize(dest.origin,'attack')/2?0:1;enterTrap(b,t.row,t.i,dest.origin,slot,true)}
  return true
 }
 function moveUnit(b,fromRow,from,toRow,to,reaction=false){const dest=physicalCell(b,toRow,to);return !!dest&&moveToPhysical(b,fromRow,from,dest,reaction)}
 const deceptionArtKeys=['veiledreprisal','phantomwarrior','falseweakness','hiddenreserve','illusionswap'];
-function art(c){const di=deceptionArtKeys.findIndex(k=>cards[k]===c);if(di>=0)return '<span class="deception-art" style="--dx:'+(di*25)+'%" aria-hidden="true"></span><span class="deception-art-placeholder">'+c.name+'</span>';if([...ritualKeys,...ritualActions,...tempoKeys].some(k=>cards[k]===c))return '<span class="fusion-symbol" style="--fusion-color:#795073"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#c5a15e" stroke-width="3"/><path d="M50 18L77 68H23Z" fill="#795073" stroke="#e9c47b"/><circle cx="50" cy="48" r="10" fill="#d5a5d8"/></svg><small>'+c.name+'</small></span>';const bi=boostKeys.findIndex(k=>cards[k]===c);if(bi>=0)return '<span class="boost-art" style="--bx:'+(bi%4*100/3)+'%;--by:'+(Math.floor(bi/4)*100)+'%" aria-hidden="true"></span><span class="boost-art-placeholder">'+c.name+'</span>';if(c===cards.ambush)return '<span class="fusion-symbol" style="--fusion-color:#68714c" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M20 70 L50 20 80 70Z" fill="#68714c" stroke="#d7b76b" stroke-width="3"/><path d="M38 52L50 40 62 52M50 40V82" fill="none" stroke="#f1d59a" stroke-width="3"/></svg><small>Feigned Retreat</small></span>';const fk2=[...fusionForms,...fusionCards,...fusionCounters].find(k=>cards[k]===c);if(fk2){return '<span class="fusion-symbol" style="--fusion-color:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="40" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><circle cx="60" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><path d="M50 12 70 50 50 88 30 50Z" fill="var(--fusion-color)" stroke="#ffe2a0" stroke-width="2"/></svg><small>'+c.name+'</small></span>'}const ekc=evolutionCardKeys.find(k=>cards[k]===c);if(ekc){const i=evolutionCardKeys.indexOf(ekc);return '<span class="evo-relic" style="--relic:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-dasharray="2 5"/><path d="M50 10 77 50 50 90 23 50Z" fill="var(--relic)" stroke="#e9c47b" stroke-width="2"/><path d="M50 10V90M23 50H77" stroke="#f3dfaa" opacity=".55"/><text x="50" y="56" text-anchor="middle" fill="#fff1cd" font-size="14">'+(i+1)+'</text></svg><small>'+cards[evolutionTarget[ekc]].name+'</small></span>'}if(c===cards.thunderdragon)return '<span class="thunder-hero-art"></span><span class="thunder-hero-placeholder">Thunder Dragon</span>';const ev=evolutionKeys.find(k=>cards[k]===c);if(ev){const q=evolutionArt[ev];return '<span class="evolution-art sheet-'+q.sheet+'" style="--ex:'+q.x+'%;--ey:'+q.y+'%" aria-hidden="true"></span><span class="evolution-art-placeholder">'+c.name+'</span>'}const skey=siegeCollection.find(k=>cards[k]===c);if(skey){const q=siegeArt[skey];return '<span class="siege-art" style="--zx:'+q.x+'%;--zy:'+q.y+'%" aria-hidden="true"></span><span class="siege-art-placeholder">'+c.name+'</span>'}const fk=fieldKeys.find(k=>cards[k]===c);if(fk){const q=fieldArt[fk];return '<span class="field-art" style="--fx:'+q.x+'%;--fy:'+q.y+'%" aria-hidden="true"></span><span class="field-art-placeholder">'+c.name+'</span>'}const ek=extraKeys.find(k=>cards[k]===c);if(ek){const q=extraArt[ek];return '<span class="tactics-art" style="--qx:'+q.x+'%;--qy:'+q.y+'%" aria-hidden="true"></span><span class="tactics-art-placeholder">'+c.name+'</span>'}const wk=warriorKeys.find(k=>cards[k]===c);if(wk){const q=warriorArt[wk];return '<span class="warrior-art" style="--wx:'+q.x+'%;--wy:'+q.y+'%" aria-hidden="true"></span><span class="warrior-art-placeholder">'+c.name+'</span>'}const tk=trapKeys.find(k=>cards[k]===c);if(tk){const q=trapArt[tk];return '<span class="trap-art" style="--tx:'+q.x+'%;--ty:'+q.y+'%" aria-hidden="true"></span><span class="trap-art-placeholder">'+c.name+'</span>'}const ok=offensiveKeys.find(k=>cards[k]===c);if(ok){const q=offensiveArt[ok];return '<span class="offensive-art" style="--ox:'+q.x+'%;--oy:'+q.y+'%" aria-hidden="true"></span><span class="offensive-art-placeholder">'+c.name+'</span>'}const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
+function art(c){const di=deceptionArtKeys.findIndex(k=>cards[k]===c);if(di>=0)return '<span class="sigil-card" aria-hidden="true"><b>'+['⛨','♞','◐','♜','⇌'][di]+'</b></span>';if([...ritualKeys,...ritualActions,...tempoKeys].some(k=>cards[k]===c))return '<span class="fusion-symbol" style="--fusion-color:#795073"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#c5a15e" stroke-width="3"/><path d="M50 18L77 68H23Z" fill="#795073" stroke="#e9c47b"/><circle cx="50" cy="48" r="10" fill="#d5a5d8"/></svg><small>'+c.name+'</small></span>';const bi=boostKeys.findIndex(k=>cards[k]===c);if(bi>=0)return '<span class="boost-art" style="--bx:'+(bi%4*100/3)+'%;--by:'+(Math.floor(bi/4)*100)+'%" aria-hidden="true"></span><span class="boost-art-placeholder">'+c.name+'</span>';if(c===cards.ambush)return '<span class="fusion-symbol" style="--fusion-color:#68714c" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M20 70 L50 20 80 70Z" fill="#68714c" stroke="#d7b76b" stroke-width="3"/><path d="M38 52L50 40 62 52M50 40V82" fill="none" stroke="#f1d59a" stroke-width="3"/></svg><small>Feigned Retreat</small></span>';const fk2=[...fusionForms,...fusionCards,...fusionCounters].find(k=>cards[k]===c);if(fk2){return '<span class="fusion-symbol" style="--fusion-color:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="40" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><circle cx="60" cy="50" r="29" fill="none" stroke="#e9c47b" stroke-width="2"/><path d="M50 12 70 50 50 88 30 50Z" fill="var(--fusion-color)" stroke="#ffe2a0" stroke-width="2"/></svg><small>'+c.name+'</small></span>'}const ekc=evolutionCardKeys.find(k=>cards[k]===c);if(ekc){const i=evolutionCardKeys.indexOf(ekc);return '<span class="evo-relic" style="--relic:'+c.glow+'" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-dasharray="2 5"/><path d="M50 10 77 50 50 90 23 50Z" fill="var(--relic)" stroke="#e9c47b" stroke-width="2"/><path d="M50 10V90M23 50H77" stroke="#f3dfaa" opacity=".55"/><text x="50" y="56" text-anchor="middle" fill="#fff1cd" font-size="14">'+(i+1)+'</text></svg><small>'+cards[evolutionTarget[ekc]].name+'</small></span>'}if(c===cards.thunderdragon)return '<span class="thunder-hero-art"></span><span class="thunder-hero-placeholder">Thunder Dragon</span>';const ev=evolutionKeys.find(k=>cards[k]===c);if(ev){const q=evolutionArt[ev];return '<span class="evolution-art sheet-'+q.sheet+'" style="--ex:'+q.x+'%;--ey:'+q.y+'%" aria-hidden="true"></span><span class="evolution-art-placeholder">'+c.name+'</span>'}const skey=siegeCollection.find(k=>cards[k]===c);if(skey){const q=siegeArt[skey];return '<span class="siege-art" style="--zx:'+q.x+'%;--zy:'+q.y+'%" aria-hidden="true"></span><span class="siege-art-placeholder">'+c.name+'</span>'}const fk=fieldKeys.find(k=>cards[k]===c);if(fk){const q=fieldArt[fk];return '<span class="field-art" style="--fx:'+q.x+'%;--fy:'+q.y+'%" aria-hidden="true"></span><span class="field-art-placeholder">'+c.name+'</span>'}const ek=extraKeys.find(k=>cards[k]===c);if(ek){const q=extraArt[ek];return '<span class="tactics-art" style="--qx:'+q.x+'%;--qy:'+q.y+'%" aria-hidden="true"></span><span class="tactics-art-placeholder">'+c.name+'</span>'}const wk=warriorKeys.find(k=>cards[k]===c);if(wk){const q=warriorArt[wk];return '<span class="warrior-art" style="--wx:'+q.x+'%;--wy:'+q.y+'%" aria-hidden="true"></span><span class="warrior-art-placeholder">'+c.name+'</span>'}const tk=trapKeys.find(k=>cards[k]===c);if(tk){const q=trapArt[tk];return '<span class="trap-art" style="--tx:'+q.x+'%;--ty:'+q.y+'%" aria-hidden="true"></span><span class="trap-art-placeholder">'+c.name+'</span>'}const ok=offensiveKeys.find(k=>cards[k]===c);if(ok){const q=offensiveArt[ok];return '<span class="offensive-art" style="--ox:'+q.x+'%;--oy:'+q.y+'%" aria-hidden="true"></span><span class="offensive-art-placeholder">'+c.name+'</span>'}const ak=attachmentKeys.find(k=>cards[k]===c);if(ak){const q=attachmentArt[ak];return '<span class="attachment-art" style="--ax:'+q.x+'%;--ay:'+q.y+'%" aria-hidden="true"></span><span class="attachment-art-placeholder">'+c.name+'</span>'}const sk=specialKeys.find(k=>cards[k]===c);if(sk){const q=supportArt[sk];return '<span class="support-art" style="--sx:'+q.x+'%;--sy:'+q.y+'%" aria-hidden="true"></span><span class="support-art-placeholder" aria-hidden="true">'+c.name+'</span>'}const key=fighterKey(c);return (key?'<span class="fighter-art" aria-hidden="true" style="'+spriteStyle(key)+'"></span>':'')+'<svg viewBox="0 0 100 80" aria-hidden="true" style="--dragon-paint:'+(c.color||'#99aa8b')+'"><use href="#'+c.art+'"/></svg>'}
 function unit(key,gp=0,s=freshState(),fieldBonus=0,displayDef=null){const c=cards[key];return '<div class="unit growth-'+(stageOf[key]??'none')+'" style="--glow:'+c.glow+'">'+art(c)+(stageName(key)?'<span class="growth-badge">'+stageName(key)+(stageOf[key]<2?' '+gp+'/2':'')+'</span>':'')+(s.guard||s.witch||s.plague||s.weak||s.parasite||s.poison||s.frost||s.root||s.caged||s.acted||s.rally||s.exposed||s.reload||s.sabotaged||s.fortified||s.fusionsealed||s.unstable||s.braced||s.boost||s.counterUntil>=round||s.patientUntil>=round||s.ritualCurse||s.ritualStrike===round||s.retreatStrikeRound===round?'<span class="effect-badge">'+[s.guard?'Guard':'',s.witch?'Hex':'',s.plague?'Plague':'',s.weak?'ATK↓':'',s.parasite?'Parasite':'',s.poison?'Poison':'',s.frost?'Frozen':'',s.root?'Rooted':'',s.caged?'Caged':'',s.acted?'Acted':'',s.rally?'Rally':'',s.exposed?'Exposed':'',s.reload?'Reload':'',s.sabotaged?'Disabled':'',s.fortified?'Fortified':'',s.fusionsealed?'Fusion sealed':'',s.unstable?'Unstable':'',s.braced?'Defending':'',boostName(s),s.patientUntil>=round?'Patient Hunter':'',s.counterUntil>=round?'Counter ready':'',s.ritualCurse?'Cursed defense':'',s.ritualStrike===round?'Ritual strike':'',s.retreatStrikeRound===round?'Retreat strike':''].filter(Boolean).join(' · ')+'</span>':'')+'<span class="attachments">'+['positive','negative'].filter(slot=>s[slot]).map(slot=>'<span class="equip '+slot+'" title="'+cards[s[slot].key].name+'">'+art(cards[s[slot].key])+'<span>'+s[slot].left+'</span></span>').join('')+'</span><span class="unit-name">'+c.name+'</span>'+(c.hp?'<div class="numbers"><b>♥ '+(Math.max(0,c.hp-s.damage)+(s.boost?.hp||0))+'</b><span>⚔ '+(stationaryKeys.includes(key)?0:Math.max(1,attackValue(c,s)+fieldBonus))+'</span><span class="def-stat">⛨ '+(displayDef??c.def)+'</span></div><div class="hp-track" aria-hidden="true"><i style="width:'+Math.min(100,Math.max(0,(c.hp-s.damage+(s.boost?.hp||0))/c.hp*100))+'%"></i></div>':'')+'</div>'}
 function label(t){const e=document.createElement('div');e.className='row-label';e.textContent=t;return e}
 function makeSlot(side,row,i,key){const origin=side==='own'?board:enemy,c={origin,row,i},t=logicalCell(c),b=t.b;key=ritualPublicKey(b,row,t.i);const el=document.createElement('button');el.className='slot '+row+(key?'':' empty');el.dataset.cell=side+'-'+row+'-'+i;el.style.gridColumn='auto';el.setAttribute('aria-label',(side==='own'?'Your ':'Opponent ')+row+' '+(i+1)+(key?', '+cards[key].name:', empty'));if(key){const actual=stateAt(b,row,t.i),masked=key!==b[row][t.i]&&b[row][t.i]==='phantomwarrior';el.innerHTML=unit(key,masked?0:pointsFor(b)[row][t.i],masked?{...freshState(),acted:actual.acted}:actual,fieldAttack(b,row,key)+(masked?0:formationAttack(b,row,t.i)),masked?cards[key].def:Math.max(0,effectiveDefense(b,row,t.i)-(b!==board&&!actual.revealed&&falseWeaknessActive(actual)?8:0)));}if(b!==origin){el.classList.add(b===board?'claimed-own':'claimed-enemy');const flag=document.createElement('span');flag.className='territory-flag';flag.textContent=b===board?'⚑ YOUR LAND':'⚑ ENEMY LAND';el.append(flag);el.setAttribute('aria-label',(b===board?'Your':'Enemy')+' captured front cell '+(i+1)+(key?', '+cards[key].name:', empty'))}
@@ -1262,7 +1312,7 @@ if(b===board&&selected&&selected.row===row&&selected.i===t.i)el.classList.add('a
 if(!key&&selected&&!selectedCard&&movementPlan(board,selected.row,selected.i,c))el.classList.add('target');if(key&&b===board&&row==='attack'&&selected?.row==='support'&&!selectedCard&&boostTransferPlan(board,selected.i,t.i))el.classList.add('target');
 el.onclick=()=>physicalSlotClick(c);return el}
 function trapSlots(b){return b===board?traps:enemyTraps}
-function placeTrap(k,i,b=board){const pool=b===board?hand:enemyTrapHand,slots=trapSlots(b);if(!modeAllowed(b,'support')||!trapKeys.includes(k)||!pool.includes(k)||sideEnergy(b)<cards[k].cost||![0,1].includes(i))return false;if(slots[i]){hint('This trap slot is occupied.');return false}commitMode(b,'support');spend(b,cards[k].cost);slots[i]=k;pool.splice(pool.indexOf(k),1);revealedSlots(b).delete(i);selectedCard=null;selected=null;render();hint('Hidden trap placed.');return true}
+function placeTrap(k,i,b=board){const pool=b===board?hand:enemyTrapHand,slots=trapSlots(b);if(!modeAllowed(b,'support')||!trapKeys.includes(k)||!pool.includes(k)||sideEnergy(b)<cards[k].cost||![0,1].includes(i))return false;if(slots[i]){hint('This trap slot is occupied.');return false}commitMode(b,'support');spend(b,cards[k].cost);slots[i]=k;pool.splice(pool.indexOf(k),1);revealedSlots(b).delete(i);selectedCard=null;selected=null;cardCue(b===board?k:null,b===board?'set':'Trap set',[{trap:b,i}],b===board?null:'veil');render();hint('Hidden trap placed.');return true}
 function movementBlocked(s){return s.root||s.frost||s.caged||s.positive?.key==='stoneskin'||s.negative?.key==='chain'}
 function enterTrap(entrant,row,i,owner,slot,automatic=false){
  if(!automatic&&!modeAllowed(entrant,'attack'))return 'Trap entry test unavailable in a Support round.';
@@ -1279,11 +1329,11 @@ function enterTrap(entrant,row,i,owner,slot,automatic=false){
  case 'energythief':{const from=entrant===board?energy:enemyEnergy,to=owner===board?energy:enemyEnergy,n=Math.min(2,from,10-to);if(entrant===board){energy-=n;enemyEnergy+=n}else{enemyEnergy-=n;energy+=n}break}
  case 'magicweb':release(s,'positive');break;
  }
- return cards[key].name+' triggered. '+cards[key].short+'.'
+ cardCue(key,'triggered',[{b:entrant,row,i}],null,{trap:owner,i:slot});return cards[key].name+' triggered. '+cards[key].short+'.'
 }
 function makeTrap(side,i){
  const el=document.createElement('button'),owner=side==='own'?board:enemy,key=trapSlots(owner)[i],visible=side==='own'||revealedSlots(owner).has(i);
- el.className='slot trap'+(key?' armed':'');el.style.gridColumn='auto';
+ el.dataset.trap=side+'-'+i;el.className='slot trap'+(key?' armed':'');el.style.gridColumn='auto';
  el.setAttribute('aria-label',(side==='own'?'Your':'Opponent')+' trap '+(i+1)+(key?(visible?', '+cards[key].name:', hidden card'):', empty'));
  if(key&&visible)el.innerHTML=art(cards[key]);else el.textContent=key?'?':'◇';
  el.onclick=()=>{if(combatLocked())return;if(trapMode){if(!trapSource||trapSource.b===owner){hint('Select an attack creature, then an opposing trap slot.');return}const a=trapSource,msg=enterTrap(a.b,a.row,a.i,owner,i);trapMode=false;trapSource=null;render();hint(msg);return}
@@ -1303,7 +1353,10 @@ function physicalSlotClick(c){
  slotClick(t.b===board?'own':'enemy',t.row,t.i)
 }
 function renderSide(id,b,order){const root=$(id);root.replaceChildren();for(const row of order){const line=document.createElement('div');line.className='battle-row '+row+'-row';const caption=label(({attack:'Front',support:'Middle',retreat:'Protected rear'})[row]+' · '+physicalSize(b,row)+(row==='retreat'&&domeState.get(b)>0?' · Magic Dome':''));root.append(caption);if(row==='attack')line.append(makeTrap(id,0));for(let i=0;i<physicalSize(b,row);i++)line.append(makeSlot(id,row,i,b[row][i]));if(row==='attack')line.append(makeTrap(id,1));root.append(line)}}
-function render(){const locked=!!uiBattle||!!pendingStrike||!!pendingForecast;for(const id of ['strike','move-action','support-action','cancel-action','end-round','test-trap','apply-formation','reset'])$(id).disabled=locked||!!previewWinner&& !['reset','apply-formation'].includes(id);$('deck-save').disabled=locked||!!deckIssues(deckDraft,deckHero).length;$('inspect-action').disabled=!!uiBattle||!!pendingForecast||!!pendingStrike;$('inspect-action').setAttribute('aria-pressed',String(uiInspect));$('move-action').setAttribute('aria-pressed',String(uiMove));$('hidden-plan-status').textContent='Your Hidden Plan: '+planSummary(board)+' | Opponent: '+planSummary(enemy)+(falseCommands.has(board)?' · Third strike taxed':'')+(falseCommands.has(enemy)?' · Enemy third strike taxed':'')+((brokenUntil.get(board)??-1)>=round?' · Your formation disrupted':'')+((brokenUntil.get(enemy)??-1)>=round?' · Enemy formation disrupted':'')+(reserveIncome.has(board)?' · Reserve income '+reserveIncome.get(board)+' round(s)':'');$('territory-count').textContent=territories.get(enemy).filter(x=>x===board).length+' captured / '+territories.get(board).filter(x=>x===enemy).length+' lost';$('own-round-mode').textContent=roundModeLabel(board);$('enemy-round-mode').textContent=roundModeLabel(enemy);renderCombatPanel();$('hand-count').textContent=hand.length+' / '+HAND_LIMIT;$('draw-count').textContent=ownDraw.length;$('opponent-hand-count').textContent=enemyHand.length;$('opponent-deck-count').textContent=enemyDraw.length;$('opponent-energy-top').textContent=enemyEnergy;$('draw-status').textContent=drawMessage;renderCollection();renderSide('enemy',enemy,['retreat','support','attack']);renderSide('own',board,['attack','support','retreat']);$('weather').textContent=fieldLabel('Weather');$('terrain').textContent=fieldLabel('Terrain');$('global-field').textContent=fieldLabel('Global');$('energy').textContent=energy;$('enemy-energy').textContent=enemyEnergy;$('battle-status').textContent=previewWinner||('Resolve: '+resolveOwn+' / '+resolveEnemy+' · '+(20-round)+' rounds left'+(ritualLog?' · '+ritualLog:''));$('discard-count').textContent=discard;$('round-count').textContent=Math.min(20,round+1);$('attack-window').textContent=attacksUnlocked()?'Combat unlocked.':'Preparation: attacks unlock in round '+ATTACK_START_ROUND+' ('+(ATTACK_START_ROUND-round-1)+' round(s) remaining).';$('test-trap').disabled=!attacksUnlocked()||!!previewWinner||locked;$('hand').replaceChildren();for(const key of hand){const c=cards[key],displayCost=recruitKeys.includes(key)?recruitCost(board,key):tacticKeys.includes(key)?tacticCost(key):c.cost;const el=document.createElement('button');el.className='card'+(selectedCard===key?' selected':'');el.disabled=!!uiBattle||!!pendingForecast||(!uiInspect&&!modeAllowed(board,cardMode(key))&&!canCycle(board,key));el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';el.setAttribute('aria-label',c.name+', '+c.kind+', cost '+displayCost);el.innerHTML='<span class="cost">'+displayCost+'</span>'+art(c)+'<strong>'+c.name+'</strong><small>'+c.kind+(cyclingKeys.has(key)?' · Cycle 1':'')+(modalKeys.has(key)?' · 2 uses':'')+'</small>';el.onclick=()=>{if(combatLocked())return;if(uiInspect){inspect(key);return}uiDraft=null;uiMove=false;if(!modeAllowed(board,cardMode(key))&&!canCycle(board,key)){hint('Your round is locked to '+roundModeLabel(board)+'.');return}selectedCard=key;ritualDraft=[];fusionSource=null;tacticSource=null;trapMode=false;trapSource=null;strikeMode=false;strikeSource=null;parasiteTarget=null;inspect(key);if(!modeAllowed(board,cardMode(key))){render();hint('Only Cycling is available in this round.');return}if(['counterintelligence','dome','supplycut','druid','frozen'].includes(key)){requestGlobalChoice(key);return}render();hint(tempoKeys.includes(key)?'Choose an action in the plan panel.':ritualKeys.includes(key)?(key==='phantomwarrior'?'Place in an empty own frontline slot.':'Place in an empty middle slot.'):key==='falseweakness'?'Choose a friendly frontline warrior.':key==='spy'?'Select a ready friendly warrior, then an opposing support card or frontline warrior.':fusionCards.includes(key)?'Choose two matching ready heroes; at least one must be in front or middle.':fusionCounters.includes(key)?'Choose an eligible enemy hero.':siegeSupportKeys.includes(key)?'Choose an eligible target for siege support.':tacticKeys.includes(key)?(key==='scout'?'Choose an opposing trap slot.':key==='fieldrotation'?'Choose two ready allies, one front and one middle.':'Choose an eligible target.'):recruitKeys.includes(key)?'Choose an eligible empty slot. Extra heroes cost more; opponent recruitment is test-only.':attachmentKeys.includes(key)?(cards[key].polarity==='positive'?'Choose your own creature.':'Choose an enemy creature.'):specialKeys.includes(key)?(cards[key].kind==='Anti-Growth'?'Choose an enemy creature.':'Choose a friendly creature.'):key==='milk'?'Select your baby creature to give +2 Growth Points.':key==='butcher'?'Select your young creature to give +2 Growth Points.':boostKeys.includes(key)?'Place in an empty middle slot; select it next round to transfer.':key==='potion'?'Swift Escape: use during an opposing attack to move back one row and surrender the attacked front cell.':evolutionCardKeys.includes(key)?'Choose your matching ready adult hero outside rear. The evolution card is consumed.':trapKeys.includes(key)?'Tap an empty trap slot.':fieldKeys.includes(key)?'Tap the shared '+c.kind+' slot.':'Inspect fighter card. Summoning rules are not implemented.')};$('hand').append(el)}}
+function render(){
+ for(const button of document.querySelectorAll('[data-env]'))button.dataset.active=String(!!fields[button.dataset.env]);
+ $('strike').setAttribute('aria-pressed',String(strikeMode));
+ const locked=!!uiBattle||!!pendingStrike||!!pendingForecast;for(const id of ['strike','move-action','support-action','cancel-action','end-round','test-trap','apply-formation','reset'])$(id).disabled=locked||!!previewWinner&& !['reset','apply-formation'].includes(id);$('deck-save').disabled=locked||!!deckIssues(deckDraft,deckHero).length;$('inspect-action').disabled=!!uiBattle||!!pendingForecast||!!pendingStrike;$('inspect-action').setAttribute('aria-pressed',String(uiInspect));$('move-action').setAttribute('aria-pressed',String(uiMove));$('hidden-plan-status').textContent='Your Hidden Plan: '+planSummary(board)+' | Opponent: '+planSummary(enemy)+(falseCommands.has(board)?' · Third strike taxed':'')+(falseCommands.has(enemy)?' · Enemy third strike taxed':'')+((brokenUntil.get(board)??-1)>=round?' · Your formation disrupted':'')+((brokenUntil.get(enemy)??-1)>=round?' · Enemy formation disrupted':'')+(reserveIncome.has(board)?' · Reserve income '+reserveIncome.get(board)+' round(s)':'');$('territory-count').textContent=territories.get(enemy).filter(x=>x===board).length+' captured / '+territories.get(board).filter(x=>x===enemy).length+' lost';$('own-round-mode').textContent=roundModeLabel(board);$('enemy-round-mode').textContent=roundModeLabel(enemy);renderCombatPanel();$('hand-count').textContent=hand.length+' / '+HAND_LIMIT;$('draw-count').textContent=ownDraw.length;$('opponent-hand-count').textContent=enemyHand.length;$('opponent-deck-count').textContent=enemyDraw.length;$('opponent-energy-top').textContent=enemyEnergy;$('draw-status').textContent=drawMessage;renderCollection();renderSide('enemy',enemy,['retreat','support','attack']);renderSide('own',board,['attack','support','retreat']);$('weather').textContent=fieldLabel('Weather');$('terrain').textContent=fieldLabel('Terrain');$('global-field').textContent=fieldLabel('Global');$('energy').textContent=energy;$('enemy-energy').textContent=enemyEnergy;$('battle-status').textContent=previewWinner||('Resolve: '+resolveOwn+' / '+resolveEnemy+' · '+(20-round)+' rounds left'+(ritualLog?' · '+ritualLog:''));$('discard-count').textContent=discard;$('round-count').textContent=Math.min(20,round+1);$('attack-window').textContent=attacksUnlocked()?'Combat unlocked.':'Preparation: attacks unlock in round '+ATTACK_START_ROUND+' ('+(ATTACK_START_ROUND-round-1)+' round(s) remaining).';$('test-trap').disabled=!attacksUnlocked()||!!previewWinner||locked;$('hand').replaceChildren();for(const key of hand){const c=cards[key],displayCost=recruitKeys.includes(key)?recruitCost(board,key):tacticKeys.includes(key)?tacticCost(key):c.cost;const el=document.createElement('button');el.className='card'+(selectedCard===key?' selected':'');el.disabled=!!uiBattle||!!pendingForecast||(!uiInspect&&!modeAllowed(board,cardMode(key))&&!canCycle(board,key));el.style.background='radial-gradient(ellipse at 50% 35%,'+c.glow+',#14231b 80%)';el.setAttribute('aria-label',c.name+', '+c.kind+', cost '+displayCost);el.innerHTML='<span class="cost">'+displayCost+'</span>'+art(c)+'<strong>'+c.name+'</strong><small>'+c.kind+(cyclingKeys.has(key)?' · Cycle 1':'')+(modalKeys.has(key)?' · 2 uses':'')+'</small>';el.onclick=()=>{if(combatLocked())return;if(uiInspect){inspect(key);return}uiDraft=null;uiMove=false;if(!modeAllowed(board,cardMode(key))&&!canCycle(board,key)){hint('Your round is locked to '+roundModeLabel(board)+'.');return}selectedCard=key;ritualDraft=[];fusionSource=null;tacticSource=null;trapMode=false;trapSource=null;strikeMode=false;strikeSource=null;parasiteTarget=null;inspect(key);if(!modeAllowed(board,cardMode(key))){render();hint('Only Cycling is available in this round.');return}if(['counterintelligence','dome','supplycut','druid','frozen'].includes(key)){requestGlobalChoice(key);return}render();hint(tempoKeys.includes(key)?'Choose an action in the plan panel.':ritualKeys.includes(key)?(key==='phantomwarrior'?'Place in an empty own frontline slot.':'Place in an empty middle slot.'):key==='falseweakness'?'Choose a friendly frontline warrior.':key==='spy'?'Select a ready friendly warrior, then an opposing support card or frontline warrior.':fusionCards.includes(key)?'Choose two matching ready heroes; at least one must be in front or middle.':fusionCounters.includes(key)?'Choose an eligible enemy hero.':siegeSupportKeys.includes(key)?'Choose an eligible target for siege support.':tacticKeys.includes(key)?(key==='scout'?'Choose an opposing trap slot.':key==='fieldrotation'?'Choose two ready allies, one front and one middle.':'Choose an eligible target.'):recruitKeys.includes(key)?'Choose an eligible empty slot. Extra heroes cost more; opponent recruitment is test-only.':attachmentKeys.includes(key)?(cards[key].polarity==='positive'?'Choose your own creature.':'Choose an enemy creature.'):specialKeys.includes(key)?(cards[key].kind==='Anti-Growth'?'Choose an enemy creature.':'Choose a friendly creature.'):key==='milk'?'Select your baby creature to give +2 Growth Points.':key==='butcher'?'Select your young creature to give +2 Growth Points.':boostKeys.includes(key)?'Place in an empty middle slot; select it next round to transfer.':key==='potion'?'Swift Escape: use during an opposing attack to move back one row and surrender the attacked front cell.':evolutionCardKeys.includes(key)?'Choose your matching ready adult hero outside rear. The evolution card is consumed.':trapKeys.includes(key)?'Tap an empty trap slot.':fieldKeys.includes(key)?'Tap the shared '+c.kind+' slot.':'Inspect fighter card. Summoning rules are not implemented.')};$('hand').append(el)}}
 function renderCollection(){
 const tabs=$('stage-tabs');tabs.replaceChildren();
 for(const [i,name] of ['Baby','Young','Adult','Supports','Attachments','Traps','Warriors','Tactics','Weather','Terrain','Global','Siege','Evolved Heroes','Evolution Cards','Fusion Heroes','Fusion Cards','Battle Boosts','Dark Rituals & Deception','Strategic Plans'].entries()){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(collectionStage===i));b.onclick=()=>{collectionStage=i;renderCollection()};tabs.append(b)}
@@ -1335,8 +1388,8 @@ $('inspect-action').onclick=()=>{if(combatLocked())return;const active=uiInspect
 $('cancel-action').onclick=()=>{if(combatLocked())return;clearUiSelection();render();hint('Selection cancelled. Choose your next action.')};
 $('grow').onclick=$('end-round').onclick=requestRoundEnd;
 $('reset').onclick=()=>{if(!combatLocked())reset()};
-$('arena-theme').onchange=()=>{const v=$('arena-theme').value;if(['wilds','ember','astral'].includes(v)&&typeof document.querySelector==='function')document.querySelector('.shell').dataset.theme=v;try{localStorage.setItem('legends-arena-theme',v)}catch{}};
-$('fx-speed').onchange=()=>{const v=$('fx-speed').value;fxSpeed=['normal','fast','reduced'].includes(v)?v:'normal';try{localStorage.setItem('legends-fx-speed',fxSpeed)}catch{}};
+$('arena-theme').onchange=()=>{const v=$('arena-theme').value;if(['wilds','ember','astral'].includes(v)&&typeof document.querySelector==='function')document.querySelector('.shell').dataset.theme=v;document.querySelector('.arena').setAttribute('aria-label',$('arena-theme').selectedOptions[0].textContent+' battlefield');try{localStorage.setItem('legends-arena-theme',v)}catch{}};
+$('fx-speed').onchange=()=>{const v=$('fx-speed').value;fxSpeed=['normal','fast','reduced'].includes(v)?v:'normal';document.querySelector('.shell').dataset.motion=fxSpeed;if(!motionTime())ArenaEffects.clear();try{localStorage.setItem('legends-fx-speed',fxSpeed)}catch{}};
 try{const theme=localStorage.getItem('legends-arena-theme'),speed=localStorage.getItem('legends-fx-speed');if(['wilds','ember','astral'].includes(theme))$('arena-theme').value=theme;if(['normal','fast','reduced'].includes(speed))$('fx-speed').value=speed;$('arena-theme').onchange();$('fx-speed').onchange()}catch{}
 reset();
 const atlas=new Image();
@@ -1368,7 +1421,6 @@ fieldAtlas.src='./legends-field-art.webp';
 const siegeAtlas=new Image();
 siegeAtlas.onload=()=>{if(siegeAtlas.naturalWidth===960&&siegeAtlas.naturalHeight===480){document.documentElement.style.setProperty('--siege-atlas','url("./legends-siege-art.webp")');document.documentElement.classList.add('siege-ready')}};
 siegeAtlas.src='./legends-siege-art.webp';
-const deceptionAtlas=new Image();deceptionAtlas.onload=()=>{if(deceptionAtlas.naturalWidth===1200&&deceptionAtlas.naturalHeight===240){document.documentElement.style.setProperty('--deception-atlas','url("./legends-deception-art.webp")');document.documentElement.classList.add('deception-ready')}};deceptionAtlas.src='./legends-deception-art.webp';
 const boostAtlas=new Image();boostAtlas.onload=()=>{if(boostAtlas.naturalWidth===960&&boostAtlas.naturalHeight===480){document.documentElement.style.setProperty('--boost-atlas','url("./legends-boost-art.webp")');document.documentElement.classList.add('boost-ready')}};boostAtlas.src='./legends-boost-art.webp';
 const thunderImage=new Image();thunderImage.onload=()=>{if(thunderImage.naturalWidth===240&&thunderImage.naturalHeight===240)document.documentElement.classList.add('thunder-ready')};thunderImage.src='./legends-thunder-dragon.webp';
 for(let n=0;n<2;n++){const image=new Image(),path='./legends-evolution-'+(n+1)+'.webp';image.onload=()=>{if(image.naturalWidth===720&&image.naturalHeight===720){document.documentElement.style.setProperty('--evolution-atlas-'+n,'url("'+path+'")');document.documentElement.classList.add('evolution-ready-'+n)}};image.src=path}
