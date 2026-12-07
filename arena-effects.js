@@ -153,8 +153,8 @@ const ArenaEffects = (() => {
     const aim={x:targets.reduce((s,t)=>s+t.x,0)/targets.length,y:targets.reduce((s,t)=>s+t.y,0)/targets.length};
     const dx=aim.x-from.x,dy=aim.y-from.y,len=Math.hypot(dx,dy)||1;
     const kind=motionKind(style.key,style.family,style.motif);
-    const melee=mode==='point'&&targets.length===1&&(
-      ['wolf','giant','scorpion','spider','serpent'].includes(kind)||(kind==='warrior'&&!['arrow','rune','storm','flame','frost','venom'].includes(style.motif))
+    const melee=['point','tracking','ambush','ritualpoint'].includes(mode)&&targets.length===1&&(
+      ['wolf','giant','scorpion','spider','serpent'].includes(kind)||style.key==='ram'||(kind==='warrior'&&!['arrow','rune','storm','flame','frost','venom'].includes(style.motif))
     );
     const face=dx<0?-1:1, tilt=clamp(Math.atan2(dy,Math.max(1,Math.abs(dx)))*180/Math.PI,-38,38);
     const size=clamp(from.radius*(2.3+.38*style.stage),42,112);
