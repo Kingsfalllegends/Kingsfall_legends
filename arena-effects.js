@@ -202,6 +202,71 @@ const ArenaEffects = (() => {
     else a.el.remove();
   }
 
+
+  // 2D actors are the painted pixels from the actual cards, never replacement cartoons.
+  let spriteRegistry=Object.create(null), spriteImages=new Map();
+  const spriteURL=file=>'./models/sprites/'+file;
+  const spriteFile=(key,file)=>typeof file==='string'&&file.startsWith(key+'-')&&/^[a-z0-9_-]+\.webp$/.test(file);
+  const point=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>=0&&n<=1);
+  function validSprite(key,c) {
+    if(!/^[a-z0-9_]+$/.test(key)||!c||!spriteFile(key,c.body)||!Array.isArray(c.parts))return null;
+    return {body:c.body,face:[-1,0,1].includes(c.face)?c.face:0,mouth:point(c.mouth)?c.mouth:null,
+      parts:c.parts.filter(p=>p&&['wing','jaw','tail','claw','arm','legs'].includes(p.name)&&spriteFile(key,p.src)&&point(p.pivot))};
+  }
+  function loadSprite(file){
+    if(spriteImages.has(file))return spriteImages.get(file);
+    const img=new Image(), record={img,ready:false};
+    record.promise=new Promise(resolve=>{
+      img.onload=()=>{record.ready=true;resolve(true);};
+      img.onerror=()=>resolve(false);
+      img.src=spriteURL(file);
+    });
+    spriteImages.set(file,record);return record;
+  }
+  async function initSprites(){
+    try{
+      const response=await fetch('./models/sprites/manifest.json',{cache:'no-cache'});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(data?.version!==1||!data.cards)return;
+      for(const [key,c] of Object.entries(data.cards)){const v=validSprite(key,c);if(v)spriteRegistry[key]=v;}
+      // Prioritize dragons, then preload remaining small same-origin image files in batches.
+      const keys=Object.keys(spriteRegistry).sort((a,b)=>Number(/dragon|^fire$|^ice$/.test(b))-Number(/dragon|^fire$|^ice$/.test(a)));
+      const files=keys.flatMap(k=>[spriteRegistry[k].body,...spriteRegistry[k].parts.map(p=>p.src)]);
+      for(let i=0;i<files.length;i+=6)await Promise.all(files.slice(i,i+6).map(f=>loadSprite(f).promise));
+    }catch(_){/* No network or missing sprites: original card portrait or elemental effects. */}
+  }
+  function addPaintedImage(el,file,name){
+    const node=document.createElementNS(svgNS,'image');
+    node.setAttribute('href',spriteURL(file));node.setAttribute('x','0');node.setAttribute('y','0');
+    node.setAttribute('width','100');node.setAttribute('height','100');
+    if(name)node.setAttribute('data-joint',name);
+    el.append(node);return node;
+  }
+  function paintedActor(arena,style,size,source) {
+    const cfg=spriteRegistry[style.key];
+    if(cfg){
+      const files=[cfg.body,...cfg.parts.map(p=>p.src)];
+      files.forEach(loadSprite);
+      if(files.every(file=>spriteImages.get(file)?.ready)){
+        const el=document.createElementNS(svgNS,'svg'), joints={};
+        el.setAttribute('viewBox','0 0 100 100');
+        for(const p of cfg.parts.filter(p=>p.name==='wing'))joints[p.name]=addPaintedImage(el,p.src,p.name);
+        const body=addPaintedImage(el,cfg.body,'body');
+        for(const p of cfg.parts.filter(p=>p.name!=='wing'))joints[p.name]=addPaintedImage(el,p.src,p.name);
+        return {el,joints,painted:cfg,body,portrait:false};
+      }
+    }
+    // Preserve the actual art even when the cutout has not loaded. Never display a different vector creature.
+    const picture=source?.querySelector('.unit > .fighter-art,.unit > .evolution-art,.unit > .thunder-hero-art,.unit > .warrior-art,.unit > .siege-art,.unit > .tactics-art');
+    if(!picture||typeof getComputedStyle!=='function')return null;
+    const cs=getComputedStyle(picture);
+    if(cs.display==='none'||cs.backgroundImage==='none')return null;
+    const el=document.createElement('div');
+    Object.assign(el.style,{backgroundImage:cs.backgroundImage,backgroundPosition:cs.backgroundPosition,backgroundSize:cs.backgroundSize,backgroundRepeat:'no-repeat',borderRadius:'9%',boxShadow:'0 0 12px '+style.color+'55'});
+    return {el,joints:{},painted:null,portrait:true};
+  }
+
   function ensureActorLayer(arena) {
     if(actorLayer?.isConnected) return actorLayer;
     actorLayer=document.createElement('div');
@@ -211,34 +276,25 @@ const ArenaEffects = (() => {
     arena.append(actorLayer);
     return actorLayer;
   }
-  function makeActor(arena, style, from, targets, start, duration, mode) {
+  function makeActor(arena, style, from, targets, start, duration, mode, source=null) {
     if(!from||!targets.length) return null;
     const aim={x:targets.reduce((s,t)=>s+t.x,0)/targets.length,y:targets.reduce((s,t)=>s+t.y,0)/targets.length};
     const dx=aim.x-from.x,dy=aim.y-from.y,len=Math.hypot(dx,dy)||1;
     const kind=motionKind(style.key,style.family,style.motif);
     const melee=mode==='point'&&targets.length===1&&(
-      ['wolf','giant','scorpion'].includes(kind)||(kind==='warrior'&&!['arrow','rune','storm','flame','frost','venom'].includes(style.motif))
+      ['wolf','giant','scorpion','spider','serpent'].includes(kind)||(kind==='warrior'&&!['arrow','rune','storm','flame','frost','venom'].includes(style.motif))
     );
     const face=dx<0?-1:1, tilt=clamp(Math.atan2(dy,Math.max(1,Math.abs(dx)))*180/Math.PI,-38,38);
     const size=clamp(from.radius*(2.3+.38*style.stage),42,112);
-    const candidate=modelCache.get(style.key);
-    if(candidate?.ready&&!candidate.inUse&&!candidate.failed&&candidate.el.isConnected){
-      const el=candidate.el;candidate.inUse=true;
-      const modelSize=Math.min(168,size*1.35);
-      Object.assign(el.style,{width:modelSize+'px',height:modelSize+'px',opacity:'0'});
-      el.pause();el.currentTime=0;
-      const a={el,joints:{},kind,style,from,aim,dx,dy,len,face,tilt,size:modelSize,melee,start,duration,model:candidate};
-      actors.push(a);return a;
-    }
-    if(modelRegistry[style.key])void warmModel(style.key);
-    const el=document.createElementNS(svgNS,'svg');
-    el.setAttribute('viewBox','0 0 100 80');el.setAttribute('aria-hidden','true');el.setAttribute('focusable','false');
-    const bodyColor=style.key==='dragon'?'#75b96b':style.key==='scorpion'?'#d79760':style.key==='wolf'?'#9c8fb8':style.color;
-    el.innerHTML=actorMarkup(kind,style.key,bodyColor);
-    Object.assign(el.style,{position:'absolute',left:'0',top:'0',width:size+'px',height:(size*.8)+'px',overflow:'visible',pointerEvents:'none',transformOrigin:'50% 50%',opacity:'0',filter:'drop-shadow(0 3px 3px #000b) drop-shadow(0 0 4px '+style.color+'88)',willChange:'transform, opacity'});
+    const art=paintedActor(arena,style,size,source);
+    if(!art)return null;
+    const {el,joints,painted,portrait,body}=art;
+    const facing=painted?.face||({wolf:1,serpent:1,bird:1}[kind]||0);
+    const mirror=facing?face*facing:1;
+    el.setAttribute('aria-hidden','true');el.setAttribute('focusable','false');
+    Object.assign(el.style,{position:'absolute',left:'0',top:'0',width:size+'px',height:size+'px',overflow:'visible',pointerEvents:'none',transformOrigin:'50% 50%',opacity:'0',filter:'drop-shadow(0 3px 4px #000b) drop-shadow(0 0 4px '+style.color+'66)',willChange:'transform, opacity'});
     ensureActorLayer(arena).append(el);
-    const joints={};for(const node of el.querySelectorAll('[data-joint]'))joints[node.getAttribute('data-joint')]=node;
-    const a={el,joints,kind,style,from,aim,dx,dy,len,face,tilt,size,melee,start,duration};
+    const a={el,joints,kind,style,from,aim,dx,dy,len,face,mirror,tilt,size,melee,start,duration,painted,portrait,body};
     actors.push(a);return a;
   }
   function joint(a,name,angle,x,y) {
@@ -248,35 +304,35 @@ const ArenaEffects = (() => {
     const enter=ease(t/.22), leave=ease((t-.79)/.21);
     const advance=a.melee?(ease((t-.23)/.33)-ease((t-.62)/.30))*Math.max(0,Math.min(a.len*.80,a.len-12)):Math.min(a.len*.12,16)*Math.sin(Math.PI*clamp((t-.15)/.70,0,1));
     const scale=.46+(.80+.06*a.style.stage)*enter-.78*leave;
-    const lift=(a.kind==='dragon'||a.kind==='bird'?12:5)*Math.sin(Math.PI*clamp(t,0,1));
+    const lift=(a.kind==='dragon'||a.kind==='bird'?22:8)*Math.sin(Math.PI*clamp(t,0,1));
     return {x:a.from.x+a.dx/a.len*advance,y:a.from.y+a.dy/a.len*advance-lift,scale:Math.max(.22,scale),opacity:clamp(enter*(1-leave),0,1)};
   }
   function renderActor(a,t) {
     const p=actorPose(a,t), flap=Math.sin(t*Math.PI*8)*19*Math.sin(Math.PI*t), hit=Math.sin(Math.PI*clamp((t-.24)/.42,0,1));
     a.el.style.opacity=String(p.opacity);
-    a.el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scaleX('+a.face+') rotate('+a.tilt+'deg) scale('+p.scale+')';
-    if(a.model){
-      if(a.model.failed){a.el.style.opacity='0';return;}
-      const clip=a.el.duration;
-      if(Number.isFinite(clip)&&clip>0)a.el.currentTime=Math.min(clip*.999,clip*t);
-      return;
+    const tilt=a.tilt*a.face;
+    const squash=a.melee?1-.12*Math.sin(Math.PI*clamp((t-.18)/.5,0,1)):1;
+    a.el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) rotate('+tilt+'deg) scaleX('+a.mirror+') scale('+p.scale+','+(p.scale*squash)+')';
+    if(a.painted){
+      for(const part of a.painted.parts){
+        const [x,y]=part.pivot.map(n=>n*100);
+        const direction=a.painted.face||1;
+        const angles={wing:flap*1.25,jaw:hit*16*direction,tail:-hit*26,claw:hit*20,arm:hit*35,legs:Math.sin(t*35)*8};
+        joint(a,part.name,angles[part.name]||0,x,y);
+      }
+      // Whole-body breathing / recoil is independent of wing and jaw hinges.
+      if(a.body)a.body.setAttribute('transform','translate(0 '+(-hit*1.7)+')');
     }
-    joint(a,'wing',flap,46,48);joint(a,'farWing',-flap*.7,46,48);
-    joint(a,'jaw',hit*23,80,44);joint(a,'head',-hit*9,66,42);
-    joint(a,'tail',-hit*29,42,53);joint(a,'claw',hit*22,69,46);
-    joint(a,'arm',-32*Math.sin(Math.PI*clamp((t-.20)/.32,0,1))+hit*31,65,38);
-    joint(a,'legs',Math.sin(t*35)*8*Math.sin(Math.PI*t),49,53);
   }
   function actorOrigin(a,t) {
-    const p=actorPose(a,t), tilt=a.tilt*Math.PI/180;
-    if(a.model){
-      const [mx,my]=a.model.config.mouth, scale=a.size*p.scale;
-      return {x:p.x+a.face*(mx*Math.cos(tilt)-my*Math.sin(tilt))*scale,
-              y:p.y+(mx*Math.sin(tilt)+my*Math.cos(tilt))*scale};
-    }
-    const reach=(a.kind==='dragon'? .41:a.kind==='bird'?.37:.32)*a.size*p.scale;
-    return {x:p.x+a.face*Math.cos(tilt)*reach,y:p.y+Math.sin(tilt)*reach};
+    const p=actorPose(a,t), angle=a.tilt*a.face*Math.PI/180;
+    const mouth=a.painted?.mouth;
+    const x=mouth?(mouth[0]-.5)*a.mirror:.30*a.face;
+    const y=mouth?mouth[1]-.5:-.08;
+    return {x:p.x+(x*Math.cos(angle)-y*Math.sin(angle))*a.size*p.scale,
+            y:p.y+(x*Math.sin(angle)+y*Math.cos(angle))*a.size*p.scale};
   }
+
   function actorFlight(ctx,s,t) {
     const a=s.actor;
     if(t<.23||t>.94)return;
@@ -448,13 +504,13 @@ const ArenaEffects = (() => {
     };
     const from=source && anchor(source), start=performance.now();
     const destinations=targets.map(anchor);
-    const actor=from&&mode?makeActor(arena,style,from,destinations,start,duration,mode):null;
+    const actor=from&&mode?makeActor(arena,style,from,destinations,start,duration,mode,source):null;
     for(const to of destinations) scenes.push({style,from,to,mode,start,duration,actor});
     if(!frame) frame=requestAnimationFrame(draw);
   }
-  if(typeof document!=='undefined'&&typeof window!=='undefined'&&typeof fetch==='function'&&typeof customElements!=='undefined'){
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initModels,{once:true});
-    else queueMicrotask(initModels);
+  if(typeof document!=='undefined'&&typeof window!=='undefined'&&typeof fetch==='function'&&typeof Image!=='undefined'){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSprites,{once:true});
+    else queueMicrotask(initSprites);
   }
   return {profile, animate, clear};
 })();
