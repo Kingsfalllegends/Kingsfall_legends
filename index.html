@@ -1062,7 +1062,7 @@ function requestGlobalChoice(k){uiDraft={type:'global',k};render();hint('Review 
 function cellElement(c){if(!c)return null;return typeof document.querySelector==='function'?document.querySelector('[data-cell="'+(c.origin===board?'own':'enemy')+'-'+c.row+'-'+c.i+'"]'):null}
 function battleSnapshot(){return [board,enemy].flatMap(b=>positions(b).map(t=>{const c=physicalCell(b,t.row,t.i),el=cellElement(c),vis=ritualPublicKey(b,t.row,t.i),masked=vis!==t.key;return {b,s:t.s,c,key:t.key,vis,hp:hpAt(b,t.row,t.i),masked,html:el?.innerHTML||'',rect:el?.getBoundingClientRect?.()||null,revived:t.s.revived}}))}
 function fxDelay(ms){return new Promise(ok=>setTimeout(ok,ms))}
-function motionTime(){if(fxSpeed==='reduced'||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return 0;return fxSpeed==='fast'?390:900}
+function motionTime(){if(fxSpeed==='reduced'||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return 0;return fxSpeed==='fast'?520:1250}
 function fxLayer(){const arena=typeof document.querySelector==='function'?document.querySelector('.arena'):null;if(!arena)return null;let layer=arena.querySelector('.fx-layer');if(!layer){layer=document.createElement('div');layer.className='fx-layer';layer.setAttribute('aria-hidden','true');arena.append(layer)}return layer}
 function center(rect,base){return {x:rect.left-base.left+rect.width/2,y:rect.top-base.top+rect.height/2}}
 function interceptingGuardian(b,row,attacker) {
