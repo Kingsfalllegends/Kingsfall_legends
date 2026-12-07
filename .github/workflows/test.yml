@@ -14,6 +14,11 @@ jobs:
         with:
           node-version: '22'
       - run: node test.js
+      - run: node bundle.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kingsfall-Legends-playable
+          path: dist/Kingsfall-Legends.html
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium webkit
       - run: node browser-test.js

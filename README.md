@@ -10,3 +10,6 @@ A standalone, offline-capable browser card game. No account, external assets, or
 
 ## Art
 Original geometric heraldic vector emblems; no third-party art or copied Magic cards. No network services required. Existing repository history is retained; the current source tree was rebuilt from scratch.
+
+## Play offline
+Run `node bundle.js` to generate `dist/Kingsfall-Legends.html`, a standalone playable file. The GitHub Actions run publishes it as an artifact without making the private repository public.
