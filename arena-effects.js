@@ -141,7 +141,8 @@ const ArenaEffects = (() => {
     const size=clamp(from.radius*(2.3+.38*style.stage),42,112);
     const el=document.createElementNS(svgNS,'svg');
     el.setAttribute('viewBox','0 0 100 80');el.setAttribute('aria-hidden','true');el.setAttribute('focusable','false');
-    el.innerHTML=actorMarkup(kind,style.key,style.color);
+    const bodyColor=style.key==='dragon'?'#75b96b':style.key==='scorpion'?'#d79760':style.key==='wolf'?'#9c8fb8':style.color;
+    el.innerHTML=actorMarkup(kind,style.key,bodyColor);
     Object.assign(el.style,{position:'absolute',left:'0',top:'0',width:size+'px',height:(size*.8)+'px',overflow:'visible',pointerEvents:'none',transformOrigin:'50% 50%',opacity:'0',filter:'drop-shadow(0 3px 3px #000b) drop-shadow(0 0 4px '+style.color+'88)',willChange:'transform, opacity'});
     ensureActorLayer(arena).append(el);
     const joints={};for(const node of el.querySelectorAll('[data-joint]'))joints[node.getAttribute('data-joint')]=node;
@@ -161,7 +162,7 @@ const ArenaEffects = (() => {
   function renderActor(a,t) {
     const p=actorPose(a,t), flap=Math.sin(t*Math.PI*8)*19*Math.sin(Math.PI*t), hit=Math.sin(Math.PI*clamp((t-.24)/.42,0,1));
     a.el.style.opacity=String(p.opacity);
-    a.el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scaleX('+a.face+') rotate('+(a.tilt*a.face)+'deg) scale('+p.scale+')';
+    a.el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scaleX('+a.face+') rotate('+a.tilt+'deg) scale('+p.scale+')';
     joint(a,'wing',flap,46,48);joint(a,'farWing',-flap*.7,46,48);
     joint(a,'jaw',hit*23,80,44);joint(a,'head',-hit*9,66,42);
     joint(a,'tail',-hit*29,42,53);joint(a,'claw',hit*22,69,46);
