@@ -16,3 +16,6 @@ Run `node bundle.js` to generate `dist/Kingsfall-Legends.html`, a standalone pla
 
 ## Three ranks update
 Each side has 5 frontline, 5 midline and 3 rear support slots. Melee attacks before ranged attacks. Ranged damage is attack minus one without retaliation. Rear support boosts the covered lanes and never attacks. Any spell with a target can reach all rows. All 100 stages use the new legal moves and AI evaluation.
+
+## Six factions
+Nexus (robotics and AI) and Astral (extraterrestrial life) bring the total to 48 cards. Nexus specializes in linked attackers, repair and overclocking; Astral specializes in direct damage, gravity and Ward-piercing rifts. Both appear in the deck editor and 100-stage campaign. The previous four factions and existing saved decks remain valid.
