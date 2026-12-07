@@ -50,15 +50,170 @@ const ArenaEffects = (() => {
   function profile(key, override) {
     const id = fusionTarget[key] || evolutionTarget[key] || key;
     const motif = override || byKey.get(id) || byKey.get(familyOf[id]) || 'rune';
-    return {motif, color: motifs[motif][0], stage: stageOf[id] ?? 1};
+    return {motif, color: motifs[motif][0], stage: stageOf[id] ?? 1, key:id, family:familyOf[id]};
   }
 
   let canvas, frame = 0, scenes = [];
   const tau = Math.PI * 2;
+
+  // Presentation-only actors. These never read or write HP, turns, or legal moves.
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const actorLayerClass = 'arena-actors';
+  let actorLayer = null, actors = [];
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ease = x => { x=clamp(x,0,1); return x*x*(3-2*x); };
+  const motionKind = (key, family, motif) => {
+    const k=String(key||''), f=String(family||'');
+    if (/dragon/.test(k)||['dragon','fire','ice'].includes(k)||f==='dragon') return 'dragon';
+    if (/scorpion/.test(k)||f==='scorpion') return 'scorpion';
+    if (/eagle|phoenix|moonwing|skyserpent/.test(k)||['eagle','phoenix'].includes(f)) return 'bird';
+    if (/wolf/.test(k)||f==='wolf') return 'wolf';
+    if (/spider|silkhydra|venomterror/.test(k)||f==='spider') return 'spider';
+    if (/cobra|basilisk|hydra/.test(k)||f==='cobra') return 'serpent';
+    if (/golem|minotaur|titanbeast/.test(k)||['golem','minotaur'].includes(f)) return 'giant';
+    if (/catapult|ballista|arcanetower|^ram$/.test(k)) return 'siege';
+    return ['steel','arrow','claw','ward','stone','rune','flame','frost','storm','venom'].includes(motif)?'warrior':'symbol';
+  };
+  // Standalone transparent articulated vector avatars; no rectangular card backgrounds.
+  function actorMarkup(kind, key, color) {
+    const c=color, light='#ffe9b2', edge='#202031', shade='#30354b';
+    if(kind==='dragon') return `
+      <g stroke="${edge}" stroke-width="2.3" stroke-linejoin="round">
+        <path d="M37 62Q20 78 8 65Q-2 53 16 53Q12 67 34 49" fill="${c}"/>
+        <g data-joint="farWing"><path d="M47 48Q24 14 9 10L13 43 23 34 39 61Z" fill="${shade}" stroke="${c}"/><path d="M14 15L39 49 23 34" fill="none" stroke="${c}"/></g>
+        <path d="M29 52Q34 34 57 37L74 43 76 60 59 69 37 66Z" fill="${c}"/>
+        <path d="M41 62Q56 74 68 55L75 48 62 47Z" fill="${light}" opacity=".88"/>
+        <path d="M40 61L32 75 43 76 48 65M58 62L60 76H72L67 62" fill="${c}"/>
+        <g data-joint="wing"><path d="M46 51Q36 14 23 5Q47 6 65 21L57 29 81 39 65 43 61 59Z" fill="${c}"/><path d="M26 9L46 32 57 29M46 32L65 43M46 32L61 59" stroke="${light}" stroke-width="1.5" opacity=".8" fill="none"/></g>
+        <g data-joint="head"><path d="M58 48L61 27 68 25 65 10 77 19 83 11 84 25 97 36 96 43 84 46 73 43 68 54Z" fill="${c}"/>
+        <path d="M73 33L83 31 79 37Z" fill="#fff5a1"/><circle cx="79" cy="34" r="1.6" fill="#211626"/>
+        <path d="M83 43L97 40 95 45 83 49Z" fill="${shade}"/>
+        <g data-joint="jaw"><path d="M79 43L95 45 92 52 82 51 77 47Z" fill="${c}"/><path d="M86 46L90 49 92 46" fill="#fff2c2" stroke="none"/></g></g>
+      </g>`;
+    if(kind==='bird') return `<g stroke="${edge}" stroke-width="2.4" stroke-linejoin="round">
+      <path d="M39 54L14 76 39 69 48 78 56 66 66 76 58 51Z" fill="${c}"/>
+      <g data-joint="farWing"><path d="M46 48Q24 13 3 8L10 36 22 47 15 51 40 62Z" fill="${shade}" stroke="${c}"/><path d="M7 15L37 50" stroke="${c}"/></g>
+      <path d="M36 53Q36 29 56 29Q70 28 76 45L61 63 47 65Z" fill="${c}"/>
+      <g data-joint="wing"><path d="M49 51Q41 14 18 2Q46 3 76 21L67 29 85 35 65 46 60 61Z" fill="${c}"/><path d="M23 7L52 35 65 46M52 35L67 29" stroke="${light}" fill="none"/></g>
+      <g data-joint="head"><path d="M61 35Q65 15 80 20L88 31 98 37 86 43 78 48Z" fill="${light}"/><path d="M86 31L98 37 86 41Z" fill="#e69a47"/><circle cx="81" cy="29" r="2.8" fill="${edge}"/></g>
+      <path d="M48 62L45 72M57 62L57 72" stroke="${light}" stroke-width="3"/></g>`;
+    if(kind==='scorpion') return `<g stroke="${edge}" stroke-width="2.2" stroke-linejoin="round">
+      <g data-joint="tail"><path d="M42 54Q13 45 16 22Q20 6 36 14Q46 21 38 31" fill="none" stroke="${c}" stroke-width="11"/><path d="M38 31L30 21 44 24Z" fill="${light}"/></g>
+      <g stroke="${c}" stroke-width="4" fill="none"><path d="M47 52L22 61 14 76M55 56L40 70 35 79M64 50L82 62 92 76M64 57L65 72 77 78"/></g>
+      <ellipse cx="54" cy="51" rx="22" ry="15" fill="${c}"/><ellipse cx="69" cy="48" rx="12" ry="10" fill="${shade}"/><path d="M37 43L47 63M49 39L58 65" stroke="${light}" opacity=".55"/>
+      <g data-joint="claw"><path d="M69 45L81 27 88 26 86 37 97 32 96 44 84 50Z M70 55L83 69 95 66 91 56 84 60Z" fill="${c}"/></g><circle cx="74" cy="45" r="2.5" fill="#fff3a0"/></g>`;
+    if(kind==='serpent') return `<g stroke="${edge}" stroke-width="2.2" stroke-linejoin="round"><path d="M53 59Q16 49 13 66Q14 79 58 73Q92 77 87 62Q82 51 66 58" fill="none" stroke="${c}" stroke-width="14"/><g data-joint="head"><path d="M43 61Q25 37 36 19Q49 3 67 14Q89 27 76 50L62 64Z" fill="${c}"/><path d="M52 21L69 25 82 36 74 44 58 45Z" fill="${light}"/><path d="M72 38L84 41 93 39" stroke="#fd86a2" stroke-width="2" fill="none"/><circle cx="68" cy="30" r="2.6" fill="${edge}"/></g></g>`;
+    if(kind==='wolf') return `<g stroke="${edge}" stroke-width="2.2" stroke-linejoin="round"><path d="M30 46Q10 35 3 49L22 58 33 55Z" fill="${c}"/><path d="M27 43Q43 30 66 40L74 58 58 65 31 62Z" fill="${c}"/><g data-joint="legs"><path d="M33 59L20 75H35L44 62M54 62L58 77H70L64 58" fill="${shade}"/></g><g data-joint="head"><path d="M60 40L60 15 74 27 83 17 89 39 99 48 90 55 74 55 65 51Z" fill="${c}"/><path d="M76 45L96 48 90 54 81 54Z" fill="${light}"/><circle cx="82" cy="38" r="2.7" fill="#fff5a1"/></g></g>`;
+    if(kind==='spider') return `<g stroke="${edge}" stroke-width="2.4"><g data-joint="legs" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"><path d="M38 42L16 20 4 27M42 48L13 42 3 53M44 54L17 61 12 76M54 57L39 75 34 78M58 41L78 15 95 23M65 47L88 36 97 46M65 53L89 62 95 75M59 57L73 76 82 78"/></g><ellipse cx="42" cy="43" rx="22" ry="21" fill="${c}"/><ellipse cx="68" cy="48" rx="16" ry="14" fill="${shade}"/><path d="M37 29L47 42 36 56 30 42Z" fill="${light}"/><path d="M79 53L86 62M74 54L77 65" stroke="${light}" fill="none"/><circle cx="77" cy="43" r="3" fill="#ffb5fa"/><circle cx="69" cy="39" r="2" fill="#ffb5fa"/></g>`;
+    if(kind==='siege') return `<g stroke="${edge}" stroke-width="2.4" stroke-linejoin="round"><path d="M15 61H85L91 69H10Z" fill="${c}"/><circle cx="27" cy="70" r="10" fill="${shade}"/><circle cx="73" cy="70" r="10" fill="${shade}"/><path d="M33 61L50 31 70 61Z" fill="#a78b63"/><g data-joint="arm"><path d="M17 39L83 27 87 33 19 46Z" fill="${c}"/><path d="M76 27L93 15 96 24 83 35Z" fill="${light}"/><circle cx="88" cy="22" r="7" fill="${shade}"/></g></g>`;
+    if(kind==='giant'||kind==='warrior'){
+      const giant=kind==='giant', horns=/minotaur|titanbeast/.test(key||''), bow=/archer|crossbow|ballista/.test(key||''), spear=/spearman/.test(key||''), shield=/guardian|shieldbearer|knight/.test(key||'');
+      return `<g stroke="${edge}" stroke-width="2.4" stroke-linejoin="round">
+       <path d="M36 53L25 76H43L49 59 55 76H72L63 53Z" fill="${shade}"/>
+       <path d="M${giant?22:34} 33L${giant?77:67} 33 69 57 32 57Z" fill="${c}"/>
+       <path d="M35 38L64 38 59 52H41Z" fill="${light}" opacity=".7"/>
+       <g data-joint="head">${horns?`<path d="M40 18Q24 12 24 3Q13 20 34 29M61 18Q78 12 80 3Q90 20 66 29" fill="${light}"/>`:''}<path d="M34 14L47 5 64 12 70 26 59 37H40L31 26Z" fill="${c}"/><path d="M36 22L61 22 58 27 40 27Z" fill="${shade}"/><path d="M42 24H46M54 24H58" stroke="#fff0a5"/></g>
+       <path d="M33 35L19 49 29 63 41 48Z" fill="${c}"/>
+       ${shield?`<path d="M11 36L31 32 38 42 33 59 23 66 13 57Z" fill="${shade}" stroke="${light}"/>`:''}
+       <g data-joint="arm"><path d="M65 36L79 42 83 52 74 60 61 47Z" fill="${c}"/>
+       ${bow?`<path d="M78 15Q104 38 78 66M78 15V66" stroke="${light}" stroke-width="3" fill="none"/><path d="M69 40H96L90 35M96 40L90 45" stroke="${light}" fill="none"/>`:giant?`<path d="M74 43L89 41 98 49 92 62 78 62 70 54Z" fill="${c}"/>`:spear?`<path d="M71 57L97 8" stroke="${light}" stroke-width="4"/><path d="M91 18L99 3 98 20Z" fill="${light}"/>`:`<path d="M77 46L94 10 98 6 99 16 84 49Z" fill="${light}"/><path d="M72 43L88 51" stroke="#e8b86c" stroke-width="4"/>`}</g></g>`;
+    }
+    return `<g fill="${c}" stroke="${light}" stroke-width="2"><path d="M50 8L87 40 50 72 13 40Z"/><circle cx="50" cy="40" r="15" fill="${shade}"/><path d="M50 25V55M35 40H65"/></g>`;
+  }
+  function ensureActorLayer(arena) {
+    if(actorLayer?.isConnected) return actorLayer;
+    actorLayer=document.createElement('div');
+    actorLayer.className=actorLayerClass;
+    actorLayer.setAttribute('aria-hidden','true');
+    Object.assign(actorLayer.style,{position:'absolute',inset:'0',pointerEvents:'none',overflow:'visible',zIndex:'9'});
+    arena.append(actorLayer);
+    return actorLayer;
+  }
+  function makeActor(arena, style, from, targets, start, duration, mode) {
+    if(!from||!targets.length) return null;
+    const aim={x:targets.reduce((s,t)=>s+t.x,0)/targets.length,y:targets.reduce((s,t)=>s+t.y,0)/targets.length};
+    const dx=aim.x-from.x,dy=aim.y-from.y,len=Math.hypot(dx,dy)||1;
+    const kind=motionKind(style.key,style.family,style.motif);
+    const melee=mode==='point'&&targets.length===1&&(
+      ['wolf','giant','scorpion'].includes(kind)||(kind==='warrior'&&!['arrow','rune','storm','flame','frost','venom'].includes(style.motif))
+    );
+    const face=dx<0?-1:1, tilt=clamp(Math.atan2(dy,Math.max(1,Math.abs(dx)))*180/Math.PI,-38,38);
+    const size=clamp(from.radius*(2.3+.38*style.stage),42,112);
+    const el=document.createElementNS(svgNS,'svg');
+    el.setAttribute('viewBox','0 0 100 80');el.setAttribute('aria-hidden','true');el.setAttribute('focusable','false');
+    el.innerHTML=actorMarkup(kind,style.key,style.color);
+    Object.assign(el.style,{position:'absolute',left:'0',top:'0',width:size+'px',height:(size*.8)+'px',overflow:'visible',pointerEvents:'none',transformOrigin:'50% 50%',opacity:'0',filter:'drop-shadow(0 3px 3px #000b) drop-shadow(0 0 4px '+style.color+'88)',willChange:'transform, opacity'});
+    ensureActorLayer(arena).append(el);
+    const joints={};for(const node of el.querySelectorAll('[data-joint]'))joints[node.getAttribute('data-joint')]=node;
+    const a={el,joints,kind,style,from,aim,dx,dy,len,face,tilt,size,melee,start,duration};
+    actors.push(a);return a;
+  }
+  function joint(a,name,angle,x,y) {
+    a.joints[name]?.setAttribute('transform','rotate('+angle+' '+x+' '+y+')');
+  }
+  function actorPose(a,t) {
+    const enter=ease(t/.22), leave=ease((t-.79)/.21);
+    const advance=a.melee?(ease((t-.23)/.33)-ease((t-.62)/.30))*Math.max(0,Math.min(a.len*.80,a.len-12)):Math.min(a.len*.12,16)*Math.sin(Math.PI*clamp((t-.15)/.70,0,1));
+    const scale=.46+(.80+.06*a.style.stage)*enter-.78*leave;
+    const lift=(a.kind==='dragon'||a.kind==='bird'?12:5)*Math.sin(Math.PI*clamp(t,0,1));
+    return {x:a.from.x+a.dx/a.len*advance,y:a.from.y+a.dy/a.len*advance-lift,scale:Math.max(.22,scale),opacity:clamp(enter*(1-leave),0,1)};
+  }
+  function renderActor(a,t) {
+    const p=actorPose(a,t), flap=Math.sin(t*Math.PI*8)*19*Math.sin(Math.PI*t), hit=Math.sin(Math.PI*clamp((t-.24)/.42,0,1));
+    a.el.style.opacity=String(p.opacity);
+    a.el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scaleX('+a.face+') rotate('+(a.tilt*a.face)+'deg) scale('+p.scale+')';
+    joint(a,'wing',flap,46,48);joint(a,'farWing',-flap*.7,46,48);
+    joint(a,'jaw',hit*23,80,44);joint(a,'head',-hit*9,66,42);
+    joint(a,'tail',-hit*29,42,53);joint(a,'claw',hit*22,69,46);
+    joint(a,'arm',-32*Math.sin(Math.PI*clamp((t-.20)/.32,0,1))+hit*31,65,38);
+    joint(a,'legs',Math.sin(t*35)*8*Math.sin(Math.PI*t),49,53);
+  }
+  function actorOrigin(a,t) {
+    const p=actorPose(a,t), tilt=a.tilt*Math.PI/180;
+    const reach=(a.kind==='dragon'? .41:a.kind==='bird'?.37:.32)*a.size*p.scale;
+    return {x:p.x+a.face*Math.cos(tilt)*reach,y:p.y+Math.sin(tilt)*reach};
+  }
+  function actorFlight(ctx,s,t) {
+    const a=s.actor;
+    if(t<.23||t>.94)return;
+    const p=clamp((t-.23)/.66,0,1), origin=actorOrigin(a,t);
+    if(a.melee) {
+      if(p<.36||p>.82)return;
+      const r=12+24*ease((p-.36)/.46), q=1-Math.abs(p-.59)/.23;
+      ctx.globalAlpha=clamp(q,0,1);
+      const angle=Math.atan2(a.dy,a.dx);
+      ctx.beginPath();ctx.arc(s.to.x,s.to.y,r,angle-1.6,angle+.85);
+      ctx.lineWidth=5;ctx.strokeStyle=s.style.color;ctx.stroke();
+      ctx.beginPath();ctx.arc(s.to.x,s.to.y,r-4,angle-1.5,angle+.75);
+      ctx.lineWidth=2;ctx.strokeStyle='#fff5de';ctx.stroke();
+      return;
+    }
+    if(a.kind==='dragon'&&s.style.motif==='flame') {
+      // A widening, animated flame stream originates at the moving jaw, not the card centre.
+      const dx=s.to.x-origin.x,dy=s.to.y-origin.y,dist=Math.hypot(dx,dy)||1;
+      const progress=ease(p), head=clamp(progress*1.35,0,1), tail=clamp((progress-.65)*2.8,0,1);
+      const fade=clamp(Math.min(p*7,(1-p)*6),0,1);
+      for(let j=0;j<20;j++){
+        const v=tail+(head-tail)*j/19, wave=Math.sin(j*2.7+t*36), spread=(3+v*12)*(0.8+a.style.stage*.1);
+        const x=origin.x+dx*v-dy/dist*wave*spread*.65,y=origin.y+dy*v+dx/dist*wave*spread*.65;
+        const rad=Math.max(1.4,(2+v*7)*(1-.35*j/20));
+        ctx.globalAlpha=fade*(.35+.55*(1-j/28));
+        ctx.beginPath();ctx.arc(x,y,rad,0,tau);ctx.fillStyle=j%3===0?'#fff3a1':j%3===1?'#ffac49':'#ff6238';ctx.fill();
+      }
+      ctx.globalAlpha=fade;return;
+    }
+    // Preserve the established elemental projectile art, timed after emergence.
+    const from=actorOrigin(a,.34);
+    flight(ctx,{...s,from},.30+.70*p);
+  }
+
   function clear() {
     cancelAnimationFrame(frame);
     frame = 0;
     scenes = [];
+    for(const a of actors)a.el.remove();
+    actors=[];
+    actorLayer?.remove();actorLayer=null;
     canvas?.remove();
     canvas = null;
   }
@@ -154,20 +309,23 @@ const ArenaEffects = (() => {
     if (!ctx || !motionTime()) { clear(); return; }
     ctx.clearRect(0,0,canvas.width,canvas.height);
     scenes=scenes.filter(s=>now<s.start+s.duration);
+    actors=actors.filter(a=>{if(now>=a.start+a.duration){a.el.remove();return false;}renderActor(a,clamp((now-a.start)/a.duration,0,1));return true;});
     for(const s of scenes){
       const t=Math.max(0,(now-s.start)/s.duration);
       ctx.save();
       ctx.lineCap=ctx.lineJoin='round';
-      if(s.from) flight(ctx,s,t);
+      if(s.actor) actorFlight(ctx,s,t);
+      else if(s.from) flight(ctx,s,t);
       else burst(ctx,s,t);
       ctx.restore();
     }
-    if(scenes.length) frame=requestAnimationFrame(draw);
+    if(scenes.length||actors.length) frame=requestAnimationFrame(draw);
     else clear();
   }
   function animate(style, targets, duration, source=null, mode='') {
     if(!duration || !targets.length) return;
     const arena=document.querySelector('.arena');
+    if(!arena)return;
     if(!canvas){
       canvas=document.createElement('canvas');
       canvas.className='arena-particles';
@@ -185,7 +343,9 @@ const ArenaEffects = (() => {
       return {...center(rect,base),radius:Math.min(rect.height,rect.width)*.50};
     };
     const from=source && anchor(source), start=performance.now();
-    for(const el of targets) scenes.push({style,from,to:anchor(el),mode,start,duration});
+    const destinations=targets.map(anchor);
+    const actor=from&&mode?makeActor(arena,style,from,destinations,start,duration,mode):null;
+    for(const to of destinations) scenes.push({style,from,to,mode,start,duration,actor});
     if(!frame) frame=requestAnimationFrame(draw);
   }
   return {profile, animate, clear};
