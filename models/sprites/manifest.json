@@ -3,66 +3,162 @@
   "cards": {
     "acidscorpion": {
       "body": "acidscorpion-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "tail",
+          "src": "acidscorpion-tail.webp",
+          "pivot": [
+            0.7375,
+            0.45625
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "armoredminotaur": {
       "body": "armoredminotaur-body.webp",
-      "parts": [],
-      "face": 0,
+      "parts": [
+        {
+          "name": "arm",
+          "src": "armoredminotaur-arm.webp",
+          "pivot": [
+            0.81875,
+            0.45625
+          ]
+        }
+      ],
+      "face": 1,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "basilisk": {
       "body": "basilisk-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "jaw",
+          "src": "basilisk-jaw.webp",
+          "pivot": [
+            0.6875,
+            0.3
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.76875,
+        0.40625
+      ],
+      "method": "traced"
     },
     "berserkminotaur": {
       "body": "berserkminotaur-body.webp",
-      "parts": [],
-      "face": 0,
+      "parts": [
+        {
+          "name": "arm",
+          "src": "berserkminotaur-arm.webp",
+          "pivot": [
+            0.8,
+            0.48125
+          ]
+        }
+      ],
+      "face": 1,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "bloodwolf": {
       "body": "bloodwolf-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "legs",
+          "src": "bloodwolf-legs.webp",
+          "pivot": [
+            0.61875,
+            0.575
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.9,
+        0.43125
+      ],
+      "method": "traced"
     },
     "cobra": {
       "body": "cobra-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "jaw",
+          "src": "cobra-jaw.webp",
+          "pivot": [
+            0.6125,
+            0.31875
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.6875,
+        0.36875
+      ],
+      "method": "traced"
     },
     "cobra_baby": {
       "body": "cobra_baby-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "jaw",
+          "src": "cobra_baby-jaw.webp",
+          "pivot": [
+            0.4875,
+            0.45
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.64375,
+        0.46875
+      ],
+      "method": "traced"
     },
     "cobra_young": {
       "body": "cobra_young-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "jaw",
+          "src": "cobra_young-jaw.webp",
+          "pivot": [
+            0.60625,
+            0.325
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.69375,
+        0.3625
+      ],
+      "method": "traced"
     },
     "crystalgolem": {
       "body": "crystalgolem-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "arm",
+          "src": "crystalgolem-arm.webp",
+          "pivot": [
+            0.7875,
+            0.46875
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "darkphoenix": {
       "body": "darkphoenix-body.webp",
@@ -166,24 +262,76 @@
     },
     "eagle": {
       "body": "eagle-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "farWing",
+          "src": "eagle-farWing.webp",
+          "pivot": [
+            0.69375,
+            0.51875
+          ]
+        },
+        {
+          "name": "wing",
+          "src": "eagle-wing.webp",
+          "pivot": [
+            0.5375,
+            0.525
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.8375,
+        0.33125
+      ],
+      "method": "traced"
     },
     "eagle_baby": {
       "body": "eagle_baby-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "wing",
+          "src": "eagle_baby-wing.webp",
+          "pivot": [
+            0.44375,
+            0.55625
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.69375,
+        0.375
+      ],
+      "method": "traced"
     },
     "eagle_young": {
       "body": "eagle_young-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "farWing",
+          "src": "eagle_young-farWing.webp",
+          "pivot": [
+            0.7375,
+            0.55625
+          ]
+        },
+        {
+          "name": "wing",
+          "src": "eagle_young-wing.webp",
+          "pivot": [
+            0.55625,
+            0.55
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.86875,
+        0.38125
+      ],
+      "method": "traced"
     },
     "fire": {
       "body": "fire-body.webp",
@@ -214,31 +362,61 @@
     },
     "golem": {
       "body": "golem-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "arm",
+          "src": "golem-arm.webp",
+          "pivot": [
+            0.79375,
+            0.49375
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "golem_baby": {
       "body": "golem_baby-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "arm",
+          "src": "golem_baby-arm.webp",
+          "pivot": [
+            0.75625,
+            0.55
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "golem_young": {
       "body": "golem_young-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "arm",
+          "src": "golem_young-arm.webp",
+          "pivot": [
+            0.8,
+            0.5375
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "hydra": {
       "body": "hydra-body.webp",
       "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "face": 1,
+      "mouth": [
+        0.88125,
+        0.3375
+      ],
+      "method": "traced"
     },
     "ice": {
       "body": "ice-body.webp",
@@ -269,31 +447,58 @@
     },
     "minotaur": {
       "body": "minotaur-body.webp",
-      "parts": [],
-      "face": 0,
+      "parts": [
+        {
+          "name": "arm",
+          "src": "minotaur-arm.webp",
+          "pivot": [
+            0.61875,
+            0.55
+          ]
+        }
+      ],
+      "face": 1,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "minotaur_baby": {
       "body": "minotaur_baby-body.webp",
       "parts": [],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "minotaur_young": {
       "body": "minotaur_young-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "arm",
+          "src": "minotaur_young-arm.webp",
+          "pivot": [
+            0.79375,
+            0.4875
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "nightmarespider": {
       "body": "nightmarespider-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "legs",
+          "src": "nightmarespider-legs.webp",
+          "pivot": [
+            0.40625,
+            0.4375
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "phoenix": {
       "body": "phoenix-body.webp",
@@ -316,10 +521,22 @@
     },
     "phoenix_baby": {
       "body": "phoenix_baby-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "wing",
+          "src": "phoenix_baby-wing.webp",
+          "pivot": [
+            0.55,
+            0.58125
+          ]
+        }
+      ],
+      "face": -1,
+      "mouth": [
+        0.23125,
+        0.43125
+      ],
+      "method": "traced"
     },
     "phoenix_young": {
       "body": "phoenix_young-body.webp",
@@ -349,17 +566,35 @@
     },
     "scorpion": {
       "body": "scorpion-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "tail",
+          "src": "scorpion-tail.webp",
+          "pivot": [
+            0.725,
+            0.43125
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "scorpion_baby": {
       "body": "scorpion_baby-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "tail",
+          "src": "scorpion_baby-tail.webp",
+          "pivot": [
+            0.75625,
+            0.64375
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "scorpion_young": {
       "body": "scorpion_young-body.webp",
@@ -408,45 +643,113 @@
     },
     "spectralwolf": {
       "body": "spectralwolf-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "legs",
+          "src": "spectralwolf-legs.webp",
+          "pivot": [
+            0.54375,
+            0.49375
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.63125,
+        0.1375
+      ],
+      "method": "traced"
     },
     "spider": {
       "body": "spider-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "legs",
+          "src": "spider-legs.webp",
+          "pivot": [
+            0.31875,
+            0.475
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "spider_baby": {
       "body": "spider_baby-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "legs",
+          "src": "spider_baby-legs.webp",
+          "pivot": [
+            0.3375,
+            0.51875
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "spider_young": {
       "body": "spider_young-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "legs",
+          "src": "spider_young-legs.webp",
+          "pivot": [
+            0.325,
+            0.4375
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "spiderqueen": {
       "body": "spiderqueen-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "legs",
+          "src": "spiderqueen-legs.webp",
+          "pivot": [
+            0.425,
+            0.4125
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "stormeagle": {
       "body": "stormeagle-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "farWing",
+          "src": "stormeagle-farWing.webp",
+          "pivot": [
+            0.725,
+            0.4875
+          ]
+        },
+        {
+          "name": "wing",
+          "src": "stormeagle-wing.webp",
+          "pivot": [
+            0.54375,
+            0.525
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.7875,
+        0.2875
+      ],
+      "method": "traced"
     },
     "thunderdragon": {
       "body": "thunderdragon-body.webp",
@@ -469,31 +772,76 @@
     },
     "volcanicgolem": {
       "body": "volcanicgolem-body.webp",
-      "parts": [],
+      "parts": [
+        {
+          "name": "arm",
+          "src": "volcanicgolem-arm.webp",
+          "pivot": [
+            0.8,
+            0.425
+          ]
+        }
+      ],
       "face": 0,
       "mouth": null,
-      "method": "segmented"
+      "method": "traced"
     },
     "wolf": {
       "body": "wolf-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "legs",
+          "src": "wolf-legs.webp",
+          "pivot": [
+            0.43125,
+            0.68125
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.80625,
+        0.69375
+      ],
+      "method": "traced"
     },
     "wolf_baby": {
       "body": "wolf_baby-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "legs",
+          "src": "wolf_baby-legs.webp",
+          "pivot": [
+            0.5,
+            0.7125
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.73125,
+        0.6
+      ],
+      "method": "traced"
     },
     "wolf_young": {
       "body": "wolf_young-body.webp",
-      "parts": [],
-      "face": 0,
-      "mouth": null,
-      "method": "segmented"
+      "parts": [
+        {
+          "name": "legs",
+          "src": "wolf_young-legs.webp",
+          "pivot": [
+            0.45625,
+            0.7
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.825,
+        0.675
+      ],
+      "method": "traced"
     }
   }
 }
