@@ -120,6 +120,88 @@ const ArenaEffects = (() => {
     }
     return `<g fill="${c}" stroke="${light}" stroke-width="2"><path d="M50 8L87 40 50 72 13 40Z"/><circle cx="50" cy="40" r="15" fill="${shade}"/><path d="M50 25V55M35 40H65"/></g>`;
   }
+
+  // Only approved, exact card-specific animated GLBs may enter the 3D layer.
+  // Empty registry or a network/graphics error leaves the established 2D effects intact.
+  let modelRegistry=Object.create(null), modelLayer=null, viewerPromise=null;
+  const modelCache=new Map();
+  const viewerURL='https://cdnjs.cloudflare.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js';
+  function validModel(key,entry) {
+    if(!/^[a-z0-9_]+$/.test(key)||!entry||typeof entry!=='object'||
+       typeof entry.src!=='string'||!/^models\/[a-zA-Z0-9_/-]+\.glb$/.test(entry.src)||
+       typeof entry.attack!=='string'||!entry.attack.trim()) return null;
+    const orbit=typeof entry.orbit==='string'&&/^-?\d+(?:\.\d+)?deg \d+(?:\.\d+)?deg auto$/.test(entry.orbit)?entry.orbit:'90deg 75deg auto';
+    const mouth=Array.isArray(entry.mouth)&&entry.mouth.length===2&&entry.mouth.every(v=>Number.isFinite(v)&&Math.abs(v)<=.5)?entry.mouth:[.32,-.06];
+    return {src:'./'+entry.src,attack:entry.attack,orbit,mouth};
+  }
+  function ensureViewer() {
+    if(customElements.get('model-viewer'))return Promise.resolve();
+    if(!viewerPromise)viewerPromise=import(viewerURL).then(()=>customElements.whenDefined('model-viewer')).catch(e=>{viewerPromise=null;throw e;});
+    return viewerPromise;
+  }
+  function ensureModelLayer(arena) {
+    if(modelLayer?.isConnected)return modelLayer;
+    for(const entry of modelCache.values())entry.el.remove();
+    modelCache.clear();
+    modelLayer=document.createElement('div');
+    modelLayer.className='arena-models';
+    modelLayer.setAttribute('aria-hidden','true');
+    Object.assign(modelLayer.style,{position:'absolute',inset:'0',pointerEvents:'none',overflow:'visible',zIndex:'9'});
+    arena.append(modelLayer);
+    return modelLayer;
+  }
+  async function warmModel(key) {
+    const config=modelRegistry[key];
+    if(!config||modelCache.has(key)||!motionTime())return;
+    try {
+      await ensureViewer();
+      if(modelCache.has(key)||!motionTime())return;
+      const arena=document.querySelector('.arena');
+      if(!arena)return;
+      const layer=ensureModelLayer(arena);
+      // At most two GPU actors, and never evict a model during an attack.
+      if(modelCache.size>=2){
+        const idle=[...modelCache.entries()].find(([,v])=>!v.inUse);
+        if(!idle)return;
+        idle[1].el.remove();modelCache.delete(idle[0]);
+      }
+      const el=document.createElement('model-viewer'), entry={el,config,ready:false,inUse:false,failed:false};
+      modelCache.set(key,entry);
+      el.setAttribute('aria-hidden','true');el.setAttribute('tabindex','-1');
+      el.setAttribute('loading','eager');el.setAttribute('interaction-prompt','none');
+      el.setAttribute('disable-zoom','');el.setAttribute('disable-pan','');
+      el.setAttribute('camera-orbit',config.orbit);el.setAttribute('animation-name',config.attack);
+      el.setAttribute('animation-crossfade-duration','0');
+      el.setAttribute('shadow-intensity','0');el.setAttribute('exposure','1.05');
+      Object.assign(el.style,{position:'absolute',left:'0',top:'0',width:'144px',height:'144px',opacity:'0',pointerEvents:'none',background:'transparent',transformOrigin:'50% 50%'});
+      el.style.setProperty('--poster-color','transparent');
+      el.addEventListener('load',()=>{
+        if(modelCache.get(key)!==entry)return;
+        if(!el.availableAnimations?.includes(config.attack)){entry.failed=true;return;}
+        el.pause();el.currentTime=0;entry.ready=true;
+      });
+      el.addEventListener('error',()=>{entry.ready=false;entry.failed=true;el.style.opacity='0';});
+      layer.append(el);el.setAttribute('src',config.src);
+    }catch(_){/* Visual-only optional dependency; never block match flow. */}
+  }
+  async function initModels() {
+    try {
+      const response=await fetch('./models/manifest.json',{cache:'no-cache'});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(!data||data.version!==1||!data.cards||typeof data.cards!=='object')return;
+      for(const [key,entry] of Object.entries(data.cards)){
+        const valid=validModel(key,entry);if(valid)modelRegistry[key]=valid;
+      }
+      const first=Object.keys(modelRegistry).sort((a,b)=>(a==='dragon'?-1:b==='dragon'?1:0))[0];
+      if(first)void warmModel(first);
+    }catch(_){/* Missing manifest, CDN or WebGL: retain 2D. */}
+  }
+  function releaseActor(a) {
+    if(a.model){a.model.el.style.opacity='0';a.model.el.pause?.();a.model.inUse=false;}
+    else a.el.remove();
+  }
+
   function ensureActorLayer(arena) {
     if(actorLayer?.isConnected) return actorLayer;
     actorLayer=document.createElement('div');
@@ -139,6 +221,16 @@ const ArenaEffects = (() => {
     );
     const face=dx<0?-1:1, tilt=clamp(Math.atan2(dy,Math.max(1,Math.abs(dx)))*180/Math.PI,-38,38);
     const size=clamp(from.radius*(2.3+.38*style.stage),42,112);
+    const candidate=modelCache.get(style.key);
+    if(candidate?.ready&&!candidate.inUse&&!candidate.failed&&candidate.el.isConnected){
+      const el=candidate.el;candidate.inUse=true;
+      const modelSize=Math.min(168,size*1.35);
+      Object.assign(el.style,{width:modelSize+'px',height:modelSize+'px',opacity:'0'});
+      el.pause();el.currentTime=0;
+      const a={el,joints:{},kind,style,from,aim,dx,dy,len,face,tilt,size:modelSize,melee,start,duration,model:candidate};
+      actors.push(a);return a;
+    }
+    if(modelRegistry[style.key])void warmModel(style.key);
     const el=document.createElementNS(svgNS,'svg');
     el.setAttribute('viewBox','0 0 100 80');el.setAttribute('aria-hidden','true');el.setAttribute('focusable','false');
     const bodyColor=style.key==='dragon'?'#75b96b':style.key==='scorpion'?'#d79760':style.key==='wolf'?'#9c8fb8':style.color;
@@ -163,6 +255,12 @@ const ArenaEffects = (() => {
     const p=actorPose(a,t), flap=Math.sin(t*Math.PI*8)*19*Math.sin(Math.PI*t), hit=Math.sin(Math.PI*clamp((t-.24)/.42,0,1));
     a.el.style.opacity=String(p.opacity);
     a.el.style.transform='translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scaleX('+a.face+') rotate('+a.tilt+'deg) scale('+p.scale+')';
+    if(a.model){
+      if(a.model.failed){a.el.style.opacity='0';return;}
+      const clip=a.el.duration;
+      if(Number.isFinite(clip)&&clip>0)a.el.currentTime=Math.min(clip*.999,clip*t);
+      return;
+    }
     joint(a,'wing',flap,46,48);joint(a,'farWing',-flap*.7,46,48);
     joint(a,'jaw',hit*23,80,44);joint(a,'head',-hit*9,66,42);
     joint(a,'tail',-hit*29,42,53);joint(a,'claw',hit*22,69,46);
@@ -171,6 +269,11 @@ const ArenaEffects = (() => {
   }
   function actorOrigin(a,t) {
     const p=actorPose(a,t), tilt=a.tilt*Math.PI/180;
+    if(a.model){
+      const [mx,my]=a.model.config.mouth, scale=a.size*p.scale;
+      return {x:p.x+a.face*(mx*Math.cos(tilt)-my*Math.sin(tilt))*scale,
+              y:p.y+(mx*Math.sin(tilt)+my*Math.cos(tilt))*scale};
+    }
     const reach=(a.kind==='dragon'? .41:a.kind==='bird'?.37:.32)*a.size*p.scale;
     return {x:p.x+a.face*Math.cos(tilt)*reach,y:p.y+Math.sin(tilt)*reach};
   }
@@ -212,7 +315,7 @@ const ArenaEffects = (() => {
     cancelAnimationFrame(frame);
     frame = 0;
     scenes = [];
-    for(const a of actors)a.el.remove();
+    for(const a of actors)releaseActor(a);
     actors=[];
     actorLayer?.remove();actorLayer=null;
     canvas?.remove();
@@ -310,7 +413,7 @@ const ArenaEffects = (() => {
     if (!ctx || !motionTime()) { clear(); return; }
     ctx.clearRect(0,0,canvas.width,canvas.height);
     scenes=scenes.filter(s=>now<s.start+s.duration);
-    actors=actors.filter(a=>{if(now>=a.start+a.duration){a.el.remove();return false;}renderActor(a,clamp((now-a.start)/a.duration,0,1));return true;});
+    actors=actors.filter(a=>{if(now>=a.start+a.duration){releaseActor(a);return false;}renderActor(a,clamp((now-a.start)/a.duration,0,1));return true;});
     for(const s of scenes){
       const t=Math.max(0,(now-s.start)/s.duration);
       ctx.save();
@@ -348,6 +451,10 @@ const ArenaEffects = (() => {
     const actor=from&&mode?makeActor(arena,style,from,destinations,start,duration,mode):null;
     for(const to of destinations) scenes.push({style,from,to,mode,start,duration,actor});
     if(!frame) frame=requestAnimationFrame(draw);
+  }
+  if(typeof document!=='undefined'&&typeof window!=='undefined'&&typeof fetch==='function'&&typeof customElements!=='undefined'){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initModels,{once:true});
+    else queueMicrotask(initModels);
   }
   return {profile, animate, clear};
 })();
