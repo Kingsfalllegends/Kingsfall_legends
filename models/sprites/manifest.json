@@ -17,6 +17,35 @@
       "mouth": null,
       "method": "traced"
     },
+    "arcanetower": {
+      "body": "arcanetower-body.webp",
+      "parts": [],
+      "face": 0,
+      "mouth": [
+        0.40625,
+        0.2125
+      ],
+      "method": "traced"
+    },
+    "archer": {
+      "body": "archer-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "archer-arm.webp",
+          "pivot": [
+            0.5375,
+            0.375
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.88125,
+        0.36875
+      ],
+      "method": "traced"
+    },
     "armoredminotaur": {
       "body": "armoredminotaur-body.webp",
       "parts": [
@@ -31,6 +60,41 @@
       ],
       "face": 1,
       "mouth": null,
+      "method": "traced"
+    },
+    "assassin": {
+      "body": "assassin-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "assassin-arm.webp",
+          "pivot": [
+            0.34375,
+            0.6
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
+      "method": "traced"
+    },
+    "ballista": {
+      "body": "ballista-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "ballista-arm.webp",
+          "pivot": [
+            0.5125,
+            0.375
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.9125,
+        0.2875
+      ],
       "method": "traced"
     },
     "basilisk": {
@@ -50,6 +114,41 @@
         0.76875,
         0.40625
       ],
+      "method": "traced"
+    },
+    "battlemage": {
+      "body": "battlemage-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "battlemage-arm.webp",
+          "pivot": [
+            0.5125,
+            0.5875
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.70625,
+        0.5625
+      ],
+      "method": "traced"
+    },
+    "berserker": {
+      "body": "berserker-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "berserker-arm.webp",
+          "pivot": [
+            0.45625,
+            0.6375
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
       "method": "traced"
     },
     "berserkminotaur": {
@@ -84,6 +183,25 @@
       "mouth": [
         0.9,
         0.43125
+      ],
+      "method": "traced"
+    },
+    "catapult": {
+      "body": "catapult-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "catapult-arm.webp",
+          "pivot": [
+            0.375,
+            0.3
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.8375,
+        0.18125
       ],
       "method": "traced"
     },
@@ -142,6 +260,22 @@
         0.69375,
         0.3625
       ],
+      "method": "traced"
+    },
+    "crossbow": {
+      "body": "crossbow-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "crossbow-arm.webp",
+          "pivot": [
+            0.2375,
+            0.44375
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
       "method": "traced"
     },
     "crystalgolem": {
@@ -408,6 +542,22 @@
       "mouth": null,
       "method": "traced"
     },
+    "guardian": {
+      "body": "guardian-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "guardian-arm.webp",
+          "pivot": [
+            0.64375,
+            0.38125
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
+      "method": "traced"
+    },
     "hydra": {
       "body": "hydra-body.webp",
       "parts": [],
@@ -443,6 +593,22 @@
         0.65,
         0.2625
       ],
+      "method": "traced"
+    },
+    "knight": {
+      "body": "knight-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "knight-arm.webp",
+          "pivot": [
+            0.63125,
+            0.40625
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
       "method": "traced"
     },
     "minotaur": {
@@ -557,10 +723,45 @@
       ],
       "method": "traced"
     },
+    "ram": {
+      "body": "ram-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "ram-arm.webp",
+          "pivot": [
+            0.60625,
+            0.51875
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.90625,
+        0.49375
+      ],
+      "method": "traced"
+    },
     "royalscorpion": {
       "body": "royalscorpion-body.webp",
       "parts": [],
       "face": 1,
+      "mouth": null,
+      "method": "traced"
+    },
+    "runesmith": {
+      "body": "runesmith-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "runesmith-arm.webp",
+          "pivot": [
+            0.225,
+            0.43125
+          ]
+        }
+      ],
+      "face": 0,
       "mouth": null,
       "method": "traced"
     },
@@ -603,6 +804,22 @@
       "mouth": null,
       "method": "traced"
     },
+    "shieldbearer": {
+      "body": "shieldbearer-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "shieldbearer-arm.webp",
+          "pivot": [
+            0.65625,
+            0.4
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
+      "method": "traced"
+    },
     "solareagle": {
       "body": "solareagle-body.webp",
       "parts": [
@@ -641,6 +858,22 @@
       ],
       "method": "traced"
     },
+    "spearman": {
+      "body": "spearman-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "spearman-arm.webp",
+          "pivot": [
+            0.3,
+            0.6875
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
+      "method": "traced"
+    },
     "spectralwolf": {
       "body": "spectralwolf-body.webp",
       "parts": [
@@ -657,6 +890,25 @@
       "mouth": [
         0.63125,
         0.1375
+      ],
+      "method": "traced"
+    },
+    "spellbreaker": {
+      "body": "spellbreaker-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "spellbreaker-arm.webp",
+          "pivot": [
+            0.55,
+            0.5375
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": [
+        0.86875,
+        0.5
       ],
       "method": "traced"
     },
@@ -749,6 +1001,22 @@
         0.7875,
         0.2875
       ],
+      "method": "traced"
+    },
+    "swordsman": {
+      "body": "swordsman-body.webp",
+      "parts": [
+        {
+          "name": "arm",
+          "src": "swordsman-arm.webp",
+          "pivot": [
+            0.24375,
+            0.43125
+          ]
+        }
+      ],
+      "face": 1,
+      "mouth": null,
       "method": "traced"
     },
     "thunderdragon": {
