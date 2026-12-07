@@ -13,3 +13,6 @@ Original geometric heraldic vector emblems; no third-party art or copied Magic c
 
 ## Play offline
 Run `node bundle.js` to generate `dist/Kingsfall-Legends.html`, a standalone playable file. The GitHub Actions run publishes it as an artifact without making the private repository public.
+
+## Three ranks update
+Each side has 5 frontline, 5 midline and 3 rear support slots. Melee attacks before ranged attacks. Ranged damage is attack minus one without retaliation. Rear support boosts the covered lanes and never attacks. Any spell with a target can reach all rows. All 100 stages use the new legal moves and AI evaluation.
