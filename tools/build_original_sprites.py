@@ -78,7 +78,7 @@ for file in sorted(REF.glob('*.webp')):
             if part=='wing':composite.alpha_composite(piece)
     base=export(im,body,key,'body');composite.alpha_composite(base)
     if cfg and 'jaw' in cfg:composite.alpha_composite(Image.open(OUT/(key+'-jaw.webp')).convert('RGBA'))
-    manifest[key]=dict(body=key+'-body.webp',parts=parts,face=cfg['face'] if cfg else 0,mouth=[v/160 for v in cfg['mouth']] if cfg else None,method='traced' if cfg else 'segmented')
+    manifest[key]=dict(body=key+'-body.webp',parts=parts,face=cfg['face'] if cfg else 0,mouth=[v/160 for v in cfg['mouth']] if cfg and 'mouth' in cfg else None,method='traced' if cfg else 'segmented')
     preview.append((key,composite))
 (OUT/'manifest.json').write_text(json.dumps({'version':1,'cards':manifest},indent=2)+'\n')
 sheet=Image.new('RGB',(800,((len(preview)+7)//8)*114),'#27313e');draw=ImageDraw.Draw(sheet)
